@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F2942">
+<title>PO Mains Academy</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--navy:#0F2942;--blue:#2563EB;--bg:#F5F6F8;--line:#DDE1E7;--red:#DC2626;--amb:#D97706;--grn:#16A34A;--pur:#7C3AED;--mut:#5B6472;--fs:17px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#17202B;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:hidden;overflow-wrap:anywhere}
+header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+header b{font-size:16px}header small{display:block;opacity:.85}
+.wrap{max-width:1000px;margin:auto}
+.pills{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#fff;border-bottom:1px solid var(--line)}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;min-height:56px;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+nav button.on{color:var(--blue);font-weight:700}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{padding:12px 10px calc(90px + env(safe-area-inset-bottom));max-width:1000px;margin:auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:19px;margin:0 0 8px;color:var(--navy)}h3{font-size:16px;margin:10px 0 6px;color:var(--navy)}
+p{margin:6px 0}.mut{color:var(--mut);font-size:14px}
+button,.btn{font:inherit;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--navy);cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+button.danger{color:var(--red);border-color:var(--red)}
+button:disabled{opacity:.45;cursor:default}
+.pills button{white-space:nowrap;border-radius:22px;font-size:14px}.pills button.on{background:var(--navy);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+textarea,input[type=text],select{width:100%;font:inherit;font-size:16px;border:1px solid #B9C0CB;border-radius:10px;padding:10px;background:#fff;color:inherit}
+textarea{min-height:220px;font-size:var(--fs);line-height:1.6;resize:vertical}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin:8px 0}
+.stat{background:var(--bg);border-radius:10px;padding:6px 8px;font-size:12px;color:var(--mut)}.stat b{display:block;font-size:17px;color:var(--navy)}
+.badge{display:inline-block;border-radius:12px;padding:2px 9px;font-size:12px;font-weight:700;background:#E5E7EB;color:#374151}
+.upcoming{background:#E5E7EB}.due{background:#DBEAFE;color:#1D4ED8}.completed{background:#DCFCE7;color:#15803D}.grace{background:#FEF3C7;color:#B45309}.expired{background:#FEE2E2;color:#B91C1C}
+.banner{border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#FEF3C7;border:1px solid var(--amb)}.banner.red{background:#FEE2E2;border-color:var(--red)}.banner.blue{background:#DBEAFE;border-color:var(--blue)}
+.days{display:flex;flex-wrap:wrap;gap:4px}.days button{width:44px;padding:0;font-size:13px;border:0}
+.review{white-space:pre-wrap;font-size:var(--fs);line-height:2;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.u{cursor:pointer;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;padding:2px 0}
+.u.red{text-decoration-color:var(--red);background:#FEF2F2}.u.amber{text-decoration-color:var(--amb);background:#FFFBEB}.u.blue{text-decoration-color:var(--pur);background:#F5F3FF}
+.u.sel{outline:2px solid var(--navy)}
+del{color:var(--red)}ins{color:#14532D;background:#DCFCE7;text-decoration:none;cursor:pointer;border-bottom:2px solid var(--blue);padding:2px 0}
+.cols{display:grid;gap:10px}@media(min-width:760px){.cols{grid-template-columns:1fr 1fr}}
+.overlay{position:fixed;inset:0;background:rgba(10,20,35,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{background:#fff;border-radius:14px;padding:16px;max-width:460px;width:100%;max-height:85vh;overflow:auto}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:60;background:var(--navy);color:#fff;border-radius:10px;padding:10px 14px;text-align:center;display:none}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:5px;text-align:left;vertical-align:top}
+.type{font-size:var(--fs);line-height:1.9;background:var(--bg);padding:10px;border-radius:10px;user-select:none}
+.type .ok{color:var(--grn)}.type .no{color:#fff;background:var(--red)}.type .cur{border-bottom:3px solid var(--blue)}
+.examgrid{display:grid;gap:10px}@media(min-width:820px){.examgrid{grid-template-columns:1fr 270px}.palbtn{display:none}}
+@media(max-width:819px){.palette{display:none}.palette.open{display:block;order:-1}}
+.q{width:44px;height:44px;padding:0;font-weight:700;position:relative}
+.s-nv{background:#E5E7EB;border-radius:4px}.s-na{background:var(--red);color:#fff;border-radius:6px 6px 20px 20px}.s-an{background:var(--grn);color:#fff;border-radius:20px 20px 6px 6px}
+.s-mk,.s-am{background:var(--pur);color:#fff;border-radius:50%}.s-am:after{content:'';position:absolute;right:1px;bottom:1px;width:12px;height:12px;border-radius:50%;background:#4ADE80;border:2px solid #fff}
+.q.cur{outline:3px solid var(--navy)}
+.dot{width:20px;height:20px;display:inline-block;position:relative;vertical-align:middle}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;min-height:44px}
+.flip{min-height:120px;width:100%;font-size:18px}
+chart,svg.chart{display:block;width:100%;height:auto}
+</style>
+</head>
+<body>
+<header><div class="wrap"><b>SBI PO &amp; IBPS PO Mains Academy</b><small id="sub"></small></div></header>
+<div class="pills" id="pills"></div>
+<main id="main"><noscript>Please turn on JavaScript.</noscript></main>
+<nav id="nav"></nav>
+<div id="modal"></div>
+<div id="toast" role="status"></div>
+<script>
+/* ===== Built-in content. No statistics are invented. Model essays are "General Analysis". ===== */
+const T=(theme,title,short,paras,keys,vocab,mcq,letter)=>({theme,title,short,paras,keys:keys.split(' '),vocab:vocab.map(v=>({word:v[0],meaning:v[1],example:v[2]})),mcqs:mcq.map(m=>({q:m[0],options:m[1].split('|'),answer:0,explain:m[2]})),letter});
+const TOPICS=[
+T('Digital Banking & UPI','Benefits of digital banking for common people',
+"Digital banking saves time and money. People can pay bills and send money from a mobile phone. It also helps small shops to receive payments easily. However, users must protect their passwords. Banks should teach customers to use these services safely.",
+["Digital banking has changed the way people use financial services in India. A customer can now check a balance, pay a bill or transfer money from a mobile phone without visiting a branch.",
+"The first benefit is convenience. Services such as UPI work throughout the day, which saves travel time and reduces queues. Small traders can accept payments without keeping much cash. A record of these transactions may also help them when they apply for a loan.",
+"However, digital banking also brings challenges. Many users do not understand the risks of sharing a PIN or an OTP. Weak internet connections can interrupt payments, and elderly customers may hesitate to use new applications.",
+"Banks and the government can address these problems through awareness programmes in local languages. Customers need simple applications, quick complaint redressal and clear safety messages. Branch services should also remain available for those who need them.",
+"In conclusion, digital banking offers speed, convenience and wider access. Its success will depend on trust, security and the ability of every citizen to use it with confidence."],
+"digital bank mobile payment upi security customer convenience",
+[["convenience","ease of use","UPI offers great convenience."],["redressal","correction of a complaint","Banks need quick grievance redressal."],["transaction","a payment or transfer","Every transaction is recorded."]],
+[["Which organisation developed UPI?","National Payments Corporation of India|SEBI|NABARD|IRDAI","NPCI developed and operates UPI."],["What does OTP stand for?","One Time Password|Online Transfer Process|Official Transaction Proof|One Total Payment","An OTP is a password valid once."],["Which of these is a retail payment system that works round the clock?","IMPS|Cheque Truncation at a closed branch|Demand draft|Money order","IMPS is available day and night."],["What does NEFT stand for?","National Electronic Funds Transfer|National Easy Finance Tool|Net Enabled Fast Transaction|New Electronic Fee Tariff","NEFT is an RBI-run transfer system."],["Which should you never share?","UPI PIN|Bank branch name|IFSC code|Bank's helpline number","The PIN authorises payments."]],
+"Write a letter to your bank manager reporting a failed UPI payment where money was deducted."),
+T('Financial Inclusion','Importance of financial inclusion in India',
+"Financial inclusion means giving every person access to basic banking. A bank account helps people save money safely. It also helps them receive government benefits directly. Therefore, banks should reach villages and teach people how to use their accounts. It can reduce money worries.",
+["Financial inclusion means that every section of society can use suitable and affordable financial services. These include savings accounts, credit, insurance, pensions and digital payments.",
+"Access to a bank account allows poor households to keep their savings safely. It also enables the government to send benefits directly to the intended person, which can reduce delays and leakages. Affordable credit helps farmers and small entrepreneurs avoid dependence on moneylenders.",
+"Opening an account, however, is only the first step. Many accounts remain unused because people live far from banking points or lack confidence. Low financial literacy also exposes new users to fraud and excessive borrowing.",
+"Banking correspondents, mobile banking and local awareness camps can reduce this gap. Products should be simple and transparent. Special attention is needed for women, rural workers and persons with disabilities.",
+"In conclusion, financial inclusion is more than the opening of accounts. It becomes meaningful when people use financial services regularly to improve their security and livelihoods."],
+"financial inclusion account rural credit savings literacy bank",
+[["inclusion","bringing everyone in","Financial inclusion reduces inequality."],["leakage","loss of funds on the way","Direct transfers reduce leakage."],["affordable","low enough in cost","Poor families need affordable credit."]],
+[["When was the Pradhan Mantri Jan Dhan Yojana launched?","2014|2009|2017|2020","PMJDY was launched in August 2014."],["NABARD mainly focuses on:","Agriculture and rural development|Stock markets|Insurance regulation|Foreign trade","NABARD is the apex rural development bank."],["A Banking Correspondent is:","An agent providing banking services outside branches|A bank's newspaper reporter|An RBI director|A foreign bank","BCs take banking to remote areas."],["What does KYC stand for?","Know Your Customer|Keep Your Cash|Know Your Credit|Key Yearly Check","KYC verifies identity."],["MUDRA loans are meant mainly for:","Micro and small enterprises|Large corporations|Foreign students|Mutual funds","PM MUDRA Yojana began in 2015."]],
+"Write a letter to a branch manager requesting a financial literacy camp in your village."),
+T('RBI & Monetary Policy','Role of the RBI in maintaining economic stability',
+"The Reserve Bank of India is the central bank of the country. It manages money supply and controls inflation. It also supervises banks to protect depositors. Therefore, the RBI plays a vital role in keeping the economy stable. Its work affects every citizen.",
+["The Reserve Bank of India is the central bank of the country. Its decisions influence interest rates, the flow of credit and public confidence in the financial system.",
+"A major responsibility of the RBI is to maintain price stability while keeping the objective of growth in mind. The Monetary Policy Committee decides the policy repo rate. A higher rate generally makes borrowing costlier and may cool demand, whereas a lower rate can encourage investment.",
+"The RBI also regulates and supervises banks. It issues currency, manages foreign exchange and acts as banker to the government. These functions protect depositors and support the smooth working of payments.",
+"Monetary policy has its limits. Prices may rise because of poor harvests or costly imports, which interest rates cannot easily correct. Coordination between monetary policy, government spending and supply management is therefore necessary.",
+"In conclusion, the RBI is a guardian of financial stability. Clear communication, timely action and strong supervision help it to support a resilient economy."],
+"rbi monetary policy inflation repo rate bank stability credit",
+[["stability","steady condition","Price stability matters."],["supervise","watch over officially","The RBI supervises banks."],["resilient","able to recover","India needs a resilient economy."]],
+[["In which year was the RBI established?","1935|1947|1949|1969","The RBI began operations on 1 April 1935."],["The repo rate is the rate at which:","The RBI lends to banks against securities|Banks lend to the public|The government taxes banks|Banks buy shares","Repo is short-term lending by the RBI."],["How many members does the Monetary Policy Committee have?","Six|Three|Ten|Twelve","Three from the RBI and three appointed by government."],["CRR is the share of deposits that banks keep:","As cash with the RBI|In shares|As loans|In gold at home","Cash Reserve Ratio is held with the RBI."],["Who issues one-rupee notes in India?","Government of India|RBI|SBI|NABARD","The one-rupee note is issued by the Government."]],
+"Write a letter to the editor about the need for public awareness of RBI complaint services."),
+T('Inflation','Causes and effects of inflation',
+"Inflation means a general rise in prices. It happens when demand is high or supply is low. Poor families suffer because their money buys less. Therefore, the government and the RBI must take timely steps to control it. Saving carefully also helps families.",
+["Inflation is a sustained rise in the general level of prices. Moderate inflation is common in a growing economy, but high inflation reduces the purchasing power of money.",
+"Inflation may arise when demand grows faster than supply. It may also result from costly fuel, crop damage, transport problems or a weak currency. Expectations matter as well, because people may buy early or demand higher wages if they fear further increases.",
+"The burden is not shared equally. Low-income households spend a large part of their earnings on food and essential goods. Savers lose when interest earned is lower than the rise in prices, and businesses find it difficult to plan.",
+"The RBI can restrain demand through monetary policy. The government can improve storage, transport and farm supply, and adjust taxes or imports when required. Reliable data helps both to act in time.",
+"In conclusion, inflation cannot be controlled by one measure alone. A balanced approach that manages demand and strengthens supply can protect households without harming growth."],
+"inflation price demand supply rbi food policy income",
+[["sustained","continuing","a sustained rise in prices"],["purchasing power","what money can buy","Inflation lowers purchasing power."],["restrain","hold back","Policy can restrain demand."]],
+[["CPI stands for:","Consumer Price Index|Central Price Indicator|Credit Policy Index|Consumer Payment Interface","CPI measures retail price change."],["India's flexible inflation targeting framework targets:","CPI inflation|WPI inflation|Stock prices|Exchange rate","The target is set in terms of CPI."],["A general fall in prices is called:","Deflation|Disinflation|Stagflation|Devaluation","Disinflation is only a slower rise."],["Stagflation means:","High inflation with stagnant growth|Falling prices with growth|No inflation|Only wage growth","It combines stagnation and inflation."],["WPI measures prices at the level of:","Wholesale transactions|Retail shops only|Stock exchanges|Exports only","Wholesale Price Index."]],
+"Write an email to your friend explaining how a family can plan its budget when prices rise."),
+T('Cybersecurity & Financial Literacy','Preventing digital financial fraud',
+"Digital fraud is a growing problem. Cheats often ask for an OTP or send fake links. People should never share their passwords. Banks must send clear warnings. Victims should report fraud quickly to reduce their loss. Alertness protects our savings.",
+["As digital payments become common, financial fraud has become a serious concern. Criminals use fake calls, messages, links and applications to steal money or personal information.",
+"Most frauds succeed by creating fear or greed. A caller may pretend to be a bank officer and demand an OTP. A message may promise a reward or warn that an account will be blocked. A moment of panic can lead to a costly mistake.",
+"Customers should never share a PIN, password or OTP. They should verify requests through official channels and avoid installing unknown applications. Regular checking of account statements can reveal unusual activity early.",
+"Banks must monitor suspicious transactions and respond quickly to complaints. Schools, workplaces and local bodies can spread simple safety lessons. Victims should contact their bank and report the fraud on the national cyber helpline without delay.",
+"In conclusion, technology alone cannot stop fraud. Alert customers, responsible institutions and swift law enforcement must work together to keep digital finance trustworthy."],
+"fraud cyber otp password bank security customer report",
+[["vigilant","watchful","Customers must remain vigilant."],["phishing","fake messages that steal data","Phishing links look genuine."],["swift","very quick","Swift action limits loss."]],
+[["India's national cybercrime helpline number is:","1930|100|1098|139","Dial 1930 for financial cyber fraud."],["Phishing is:","Tricking people into revealing information|A type of loan|A payment system|A tax","It uses fake messages or sites."],["CERT-In deals mainly with:","Cyber security incidents|Crop insurance|Stock trading|Pensions","It is India's computer emergency response team."],["To receive money through UPI you should:","Not enter your UPI PIN|Enter your UPI PIN|Share your OTP|Share your card CVV","A PIN is needed to pay, not to receive."],["CVV is found on:","A debit or credit card|A passbook cover|A cheque leaf|A PAN card","It verifies card payments."]],
+"Write a letter to your bank asking it to block your debit card after a suspected fraud."),
+T('AI & Employment','Impact of artificial intelligence on jobs',
+"Artificial intelligence is changing many jobs. It can finish routine work quickly. Some workers may lose their old roles, but new jobs can also appear. Therefore, people must learn new skills and use technology wisely. Training can reduce fear. Learning helps everyone.",
+["Artificial intelligence is changing the way work is performed in offices, factories and banks. It can analyse large amounts of information and complete many routine tasks quickly.",
+"This change may improve productivity and reduce errors. Banks, for example, can use AI to answer common questions or detect unusual transactions. New roles may also emerge in technology, data handling and system supervision.",
+"At the same time, workers who perform repetitive tasks may face uncertainty. Those without access to training could fall behind. Automated decisions may also be unfair if the information used by a system is biased.",
+"Employers and educational institutions should invest in reskilling. Workers need digital ability along with communication and judgement. Important decisions should remain open to human review, and personal data must be protected.",
+"In conclusion, AI is neither only a threat nor a complete solution. Its effect on employment will depend on how carefully society prepares people and governs technology."],
+"ai artificial intelligence job skill worker technology training",
+[["productivity","output per unit of effort","AI may raise productivity."],["reskilling","learning new job skills","Reskilling protects workers."],["biased","unfairly favouring one side","Biased data gives biased results."]],
+[["AI stands for:","Artificial Intelligence|Automated Internet|Advanced Interface|Applied Information","AI performs tasks needing intelligence."],["A software program that chats with customers is called a:","Chatbot|Firewall|Router|Ledger","Banks use chatbots for queries."],["Machine learning means systems that:","Learn patterns from data|Run only on paper|Never change|Print currency","It is a branch of AI."],["Which ministry handles information technology policy in India?","MeitY|Ministry of Coal|Ministry of Railways|Ministry of Textiles","Ministry of Electronics and IT."],["Reskilling means:","Training for a different kind of work|Retiring early|Reducing wages|Closing a branch","It prepares workers for new roles."]],
+"Write an email to your manager requesting training in new digital tools."),
+T('Education & Skills','Need for skill-based education',
+"Skill-based education prepares students for real work. It teaches them to solve problems and communicate clearly. It can improve job opportunities. Therefore, schools and colleges should combine subject knowledge with practical training. Teachers also need support. Regular practice builds confidence.",
+["Education should help people understand ideas and also apply them. Skill-based education connects classroom learning with the needs of daily life and work.",
+"Practical training can improve confidence and employability. Students learn communication, problem solving, teamwork and the use of digital tools. Vocational courses may also encourage self-employment in local trades and services.",
+"Several barriers remain. Many institutions lack trained teachers or equipment. Courses are sometimes outdated, and some families consider vocational learning less respectable than academic study.",
+"Colleges can work with employers to update courses and offer internships. Teachers need regular training. Affordable programmes should reach rural learners and women, while core academic understanding must not be neglected.",
+"In conclusion, knowledge and skill should support each other. A balanced system can prepare young people not only for a first job but also for lifelong learning."],
+"education skill student training job college learning employment",
+[["employability","ability to get work","Internships raise employability."],["vocational","job-related","vocational courses"],["neglect","fail to care for","We must not neglect basics."]],
+[["The National Education Policy currently in force was approved in:","2020|1986|2009|2015","NEP 2020."],["Which ministry is responsible for Skill India programmes?","Ministry of Skill Development and Entrepreneurship|Ministry of Finance|Ministry of Power|Ministry of Mines","MSDE coordinates skilling."],["The Right to Education Act was passed in:","2009|1995|2015|2001","It covers ages 6 to 14."],["Article 21A of the Constitution relates to:","Right to education|Right to property|Freedom of speech|Abolition of titles","Added by the 86th Amendment."],["UGC is mainly concerned with:","Higher education|Primary health|Banking|Railways","University Grants Commission."]],
+"Write a letter to the principal suggesting a communication skills class."),
+T('Healthcare','Improving healthcare in rural India',
+"Good healthcare is important for every village. Many people travel far to meet a doctor. More health centres and trained staff can help. Telemedicine can also connect patients with specialists. Prevention should receive equal attention. Clean water is also important.",
+["Good health allows people to learn, work and live with dignity. Yet many rural families still find it difficult to obtain timely and affordable medical care.",
+"Distance is a major barrier. Some health centres face shortages of doctors, medicines or equipment. Travel and treatment costs may force families to delay care until an illness becomes serious.",
+"Stronger primary health centres can provide vaccination, maternal care and early diagnosis close to home. Telemedicine can connect village patients with specialists, although it needs reliable internet and trained staff.",
+"The government should improve working conditions for health workers and maintain a steady supply of medicines. Clean water, sanitation and nutrition education can prevent many diseases. Local communities should take part in monitoring services.",
+"In conclusion, rural healthcare requires more than buildings. Skilled people, dependable services and preventive action are essential for a healthier nation."],
+"health rural doctor hospital medicine village care patient",
+[["dignity","self-respect","live with dignity"],["diagnosis","finding the illness","early diagnosis"],["preventive","stopping problems early","preventive care"]],
+[["Ayushman Bharat PM-JAY provides:","Health cover for eligible families|Crop loans|Free internet|Housing only","It covers hospitalisation."],["World Health Day is observed on:","7 April|5 June|1 May|21 June","It marks WHO's founding."],["PHC stands for:","Primary Health Centre|Public Health Council|Private Hospital Chain|Patient Help Cell","PHCs are first-level care."],["The headquarters of WHO is in:","Geneva|New York|Paris|Vienna","World Health Organization."],["ASHA workers are:","Community health volunteers|Bank agents|Police officers|Teachers only","Accredited Social Health Activists."]],
+"Write a report to a district officer on the problems of a village health centre."),
+T('Women Empowerment','Economic empowerment of women',
+"Economic empowerment gives women control over money and choices. Education and jobs make them more confident. Bank accounts and loans can support their businesses. Families and society should also share care work and respect their decisions. This benefits the whole nation.",
+["Economic empowerment enables women to earn, save and make decisions about resources. It benefits individuals, families and the wider economy.",
+"Education and employment can strengthen a woman's independence. Access to bank accounts, credit and property also helps her to start or expand an enterprise. Self-help groups allow women to save together and learn from one another.",
+"However, many women face unequal pay, limited mobility and unsafe workplaces. Household and care responsibilities often reduce the time available for paid work. Some have accounts or businesses in their names but little actual control.",
+"Skill training, safe transport and affordable childcare can widen participation. Banks should design accessible products and guide new borrowers. Equal treatment at work and shared responsibility at home are equally important.",
+"In conclusion, empowerment is not limited to income. It exists when women have real opportunities, security and the freedom to make informed choices."],
+"women empowerment income education job loan equal work",
+[["empower","give power or ability","Jobs empower women."],["enterprise","a business","a small enterprise"],["accessible","easy to reach or use","accessible products"]],
+[["SHG stands for:","Self-Help Group|State Housing Grant|Small Holding Goods|Savings Home Guide","SHGs pool savings."],["International Women's Day is on:","8 March|8 September|1 December|10 December","Observed worldwide."],["Stand-Up India loans were designed for:","Women and SC/ST entrepreneurs|Only large firms|Foreign companies|Pensioners","Launched in 2016."],["The SHG-Bank Linkage Programme was pioneered by:","NABARD|SEBI|IRDAI|TRAI","Started in the early 1990s."],["Sukanya Samriddhi Yojana is a savings scheme for:","A girl child|Senior citizens|Farmers|Exporters","A small savings scheme."]],
+"Write a letter to a bank manager requesting information on a business loan for a women's self-help group."),
+T('Rural Development','Challenges and opportunities in rural development',
+"Rural development improves life in villages. Good roads, schools and banks create new opportunities. Farmers also need storage and fair markets. Local jobs can reduce migration. Therefore, development plans should include village people. This can improve rural incomes. Progress takes time.",
+["Rural development is central to balanced national progress. It includes livelihoods, infrastructure, education, health and access to finance.",
+"Villages offer opportunities in agriculture, food processing, handicrafts and local services. Better roads, electricity and internet access connect producers with markets. Timely credit can help farmers and small businesses to invest.",
+"Yet rural areas face irregular incomes, climate risks and migration. Small farmers may lack storage or bargaining power. Schemes can also fail to meet local needs when planning is distant and monitoring is weak.",
+"Investment should combine physical facilities with skills and services. Farmer groups can reduce costs and improve access to buyers. Local institutions need transparency, while banks should assess genuine needs before lending.",
+"In conclusion, rural progress requires lasting opportunities rather than temporary relief. When villagers participate in planning, development is more likely to succeed."],
+"rural village farmer agriculture credit infrastructure market job",
+[["livelihood","way of earning a living","rural livelihoods"],["migration","moving to another place","Jobs reduce migration."],["infrastructure","basic facilities","rural infrastructure"]],
+[["The Kisan Credit Card mainly provides:","Short-term credit to farmers|Free travel|Life pension|Share trading","Introduced in 1998."],["RRB stands for:","Regional Rural Bank|Reserve Rupee Bond|Rural Revenue Board|Retail Rate Benchmark","RRBs serve rural areas."],["e-NAM is:","An online trading platform for farm produce|A health app|A tax form|A school scheme","National Agriculture Market."],["Gram Sabha consists of:","Registered voters of a village|Only the Sarpanch|District officers|Bank staff","It is the village assembly."],["PMGSY is related to:","Rural roads|Rural telephones|Crop insurance|Mid-day meals","Pradhan Mantri Gram Sadak Yojana."]],
+"Write a report on the need for better storage facilities for farmers in a block."),
+T('Climate Change','Climate change and responsible banking',
+"Climate change affects farms, water and health. Floods and heat can reduce incomes. Banks can support clean energy and safer projects. Citizens should save power and water. Everyone must act together to protect the future. Small daily actions also matter.",
+["Climate change is an economic challenge as well as an environmental one. Extreme heat, floods and uncertain rainfall can damage crops, property and health.",
+"These risks also affect banks. Borrowers who lose income may struggle to repay loans. Investment in unsuitable projects may become costly in the future. Financial institutions must therefore understand climate risk.",
+"Banks can finance renewable energy, efficient buildings and resilient agriculture. They should check environmental claims carefully so that ordinary projects are not presented as green ones. Digital records can also reduce some paper use.",
+"Government policy, business action and public behaviour must support each other. Vulnerable communities need insurance, warnings and help to adapt. Saving water and energy is useful, but larger structural changes are also required.",
+"In conclusion, responsible finance can support development while reducing environmental harm. Early preparation is wiser and often less costly than repeated recovery."],
+"climate environment green energy bank flood risk sustainable",
+[["vulnerable","easily harmed","vulnerable communities"],["renewable","naturally replaced","renewable energy"],["adapt","adjust to change","Farmers must adapt."]],
+[["The Paris Agreement was adopted in:","2015|1997|2009|2021","Adopted at COP21."],["World Environment Day is on:","5 June|22 April|16 September|2 October","Observed yearly."],["India has announced a net zero target for:","2070|2030|2040|2100","Announced at COP26."],["The International Solar Alliance has its headquarters in:","India|France|Kenya|Japan","It is in Gurugram."],["Green bonds raise money for:","Environment-friendly projects|Only defence|Currency printing|Imports of gold","Proceeds go to green projects."]],
+"Write a letter to your municipal officer suggesting measures to save rainwater."),
+T('Entrepreneurship','Role of entrepreneurship in job creation',
+"Entrepreneurs start businesses and solve problems. A successful business can create jobs for others. Young people need training, finance and guidance. Banks can support good ideas. Failure should become a lesson instead of a permanent barrier. It can strengthen local markets.",
+["Entrepreneurship turns an idea or opportunity into a product or service. A successful enterprise can create income, employment and useful innovation.",
+"Small businesses are especially important because they use local skills and serve local markets. They can provide work near people's homes and encourage others to start ventures. Digital platforms may help them reach wider customers.",
+"Starting a business is not easy. Entrepreneurs often face limited capital, delayed payments, complex rules and strong competition. Many also lack accounting or marketing knowledge.",
+"Banks can offer suitable credit along with guidance. Government procedures should be simple and predictable. Training and mentoring can help owners plan cash flow, maintain quality and manage risk.",
+"In conclusion, entrepreneurship can contribute greatly to job creation. It grows best in an environment where sound ideas receive support and risks are understood honestly."],
+"business entrepreneur job loan enterprise innovation capital skill",
+[["venture","a new business","a new venture"],["innovation","a new method or idea","useful innovation"],["mentoring","guidance by an experienced person","Mentoring helps founders."]],
+[["MSME stands for:","Micro, Small and Medium Enterprises|Major State Money Exchange|Modern Savings Method|Market Share Measure","A key employment sector."],["SIDBI mainly supports:","MSMEs|Space research|Pensions|Ports","Small Industries Development Bank of India."],["Startup India was launched in:","2016|2010|2020|2004","Launched in January 2016."],["Working capital is used for:","Day-to-day operations|Only buying land|Paying shareholders only|Foreign tours","It funds routine needs."],["An angel investor:","Invests personal money in early ventures|Regulates banks|Audits the government|Prints notes","Early-stage funding."]],
+"Write a letter to a bank manager applying for a loan to start a small business."),
+T('Governance','Technology and good governance',
+"Technology can make government services faster. Online forms save time and travel. Digital records can also increase transparency. However, people without internet need help. Good governance must protect data and listen to citizens. Trust is very important here. Staff should guide them.",
+["Good governance means that public institutions work fairly, openly and responsibly. Technology can help them to deliver services with greater speed.",
+"Online applications reduce travel and allow people to track requests. Digital payments can send benefits directly, while public dashboards may make performance easier to examine. Clear records can limit unnecessary discretion.",
+"Technology does not automatically guarantee fairness. People with poor connectivity or digital knowledge may be excluded. Errors in records can block services, and weak protection may expose personal information.",
+"Departments should offer assisted service centres and offline options. Complaint systems must give timely answers and allow human review. Officials need training, and data collection should be limited to genuine needs.",
+"In conclusion, technology is a useful tool of governance, not a substitute for accountability. Its value lies in making public services easier and more dependable for citizens."],
+"government governance technology service transparency citizen data digital",
+[["transparency","openness","Records increase transparency."],["accountability","duty to answer for actions","public accountability"],["discretion","freedom to decide","limit discretion"]],
+[["The Right to Information Act was enacted in:","2005|1995|2011|2016","RTI Act 2005."],["GST was introduced in India in:","2017|2014|2019|2012","From 1 July 2017."],["The Lokpal deals with:","Corruption complaints against public servants|Bank loans|Weather|Trademarks","An anti-corruption body."],["DBT stands for:","Direct Benefit Transfer|Digital Bank Token|Debt Balance Test|District Budget Table","Money reaches beneficiaries directly."],["The head of the Union government is the:","Prime Minister|President|Chief Justice|Speaker","The President is head of State."]],
+"Write a letter to an officer about delay in an online certificate service."),
+T('National & International News','India and the importance of international cooperation',
+"Countries depend on each other for trade and technology. Problems such as disease and climate change cross borders. Cooperation helps nations solve them. India should protect its interests and also work peacefully with other countries. Peaceful talks help every nation.",
+["No nation can solve every modern problem alone. Trade, health, technology and climate create links between countries and make cooperation necessary.",
+"International partnerships can open markets, attract investment and support research. Joint action can also improve disaster response and the control of disease. India takes part in many global and regional groups.",
+"Cooperation is not always smooth. Countries have different priorities, and conflicts or trade restrictions may disrupt supply chains. Excessive dependence on one source can create economic risk.",
+"A sensible approach combines dialogue with domestic strength. India can diversify partners, improve manufacturing and protect essential interests. Agreements should be studied for their effect on workers, consumers and producers.",
+"In conclusion, international cooperation and national capability are complementary. Steady diplomacy can help India to secure its interests while contributing to shared progress."],
+"country international trade cooperation india global partner peace",
+[["diversify","spread across many","diversify partners"],["complementary","completing each other","complementary goals"],["diplomacy","managing relations between nations","steady diplomacy"]],
+[["The headquarters of the United Nations is in:","New York|Geneva|London|Rome","UN Headquarters."],["The IMF headquarters is in:","Washington, D.C.|Manila|Geneva|Tokyo","International Monetary Fund."],["The New Development Bank was set up by:","BRICS countries|G7|SAARC|NATO","Headquartered in Shanghai."],["WTO deals mainly with:","Rules of international trade|World health|Nuclear energy|Heritage sites","World Trade Organization."],["The Asian Development Bank is headquartered in:","Manila|Beijing|Delhi|Bangkok","ADB, Philippines."]],
+"Write a letter to the editor on why students should follow international news.")];
+
+const WARMUPS=["The bank is open today. I want to save money. A safe account helps my family.","Customers can pay bills online. They should keep the password secret.","The Reserve Bank of India is the central bank of the country. It works to keep prices stable.","A loan must be used with care. The borrower should repay it on time to keep a good credit record.","Financial literacy helps people to compare products, avoid fraud and plan for the future with confidence.","Banks should resolve complaints quickly, explain charges clearly and treat every customer with respect.","Economic growth becomes meaningful when its benefits reach rural households, small traders, women and young job seekers.","However, technology alone cannot ensure inclusion; reliable networks, simple design and patient guidance are equally important."];
+
+const SAMPLE="now a days digital banking is very important. people is using mobile for payment and i think its very good. we can discuss about many benefit of it. firstly it save time secondly we dont need to go bank. but many peoples are facing problem like fraud . government have to give a awareness to the peoples. According to me digital banking is a best thing for Indian economy";
+
+const DRILL_STAGES=[null,
+{weeks:'1–3',min:40,max:60,wpm:0,acc:92,time:15,focus:'Capitals, full stops, a/an/the, singular/plural, simple tenses',gram:10,warm:4},
+{weeks:'4–6',min:80,max:100,wpm:12,acc:93,time:20,focus:'Subject–verb agreement, prepositions, no contractions or fillers',gram:8,warm:5},
+{weeks:'7–10',min:100,max:130,wpm:18,acc:94,time:25,focus:'Introduction + body + conclusion, linking words, less repetition',gram:6,warm:5},
+{weeks:'11–14',min:150,max:180,wpm:23,acc:95,time:30,focus:'Pros and cons, verified facts, formal vocabulary',gram:4,warm:5},
+{weeks:'15–20',min:200,max:250,wpm:28,acc:95,time:30,focus:'Sentence variety and crisp conclusions under a timer',gram:3,warm:5},
+{weeks:'21–26',min:250,max:300,wpm:32,acc:96,time:30,focus:'Strict exam rules, speed and pressure',gram:2,warm:5}];
+/* ===== helpers ===== */
+const $=s=>document.querySelector(s);
+const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const h=escapeHtml;
+const wordsOf=t=>(String(t).match(/[A-Za-z0-9]+(?:['’.,-][A-Za-z0-9]+)*/g)||[]);
+const sentencesOf=t=>(String(t).match(/[^.!?\n]+[.!?]*/g)||[]).map(s=>s.trim()).filter(Boolean);
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+
+/* ===== dateChallengeEngine : all dates are local YYYY-MM-DD strings ===== */
+const dateChallengeEngine={
+ START:'2027-01-01',
+ ymd:d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),
+ today(){return window.__TODAY||this.ymd(new Date())},
+ num(s){const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5},
+ add(s,n){return new Date((this.num(s)+n)*864e5).toISOString().slice(0,10)},
+ diff(a,b){return this.num(b)-this.num(a)},
+ weekday(s){return new Date(this.num(s)*864e5).getUTCDay()},
+ pretty(s){return new Date(this.num(s)*864e5).toLocaleDateString('en-IN',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short',year:'numeric'})},
+ total(c){return 180+30*(c.ext||0)},
+ dateOf(c,n){return this.add(c.start,n-1)},
+ dayNo(c,date){return this.diff(c.start,date||this.today())+1},
+ type(c,n){const w=this.weekday(this.dateOf(c,n));return n===7?'test':w===0?'review':w===6?'test':'daily'},
+ status(c,n){const d=this.dateOf(c,n),t=this.today(),done=c.done[n];
+  if(done)return done.onTime?'completed':'late';
+  if(t<d)return'upcoming';if(t===d)return'due';if(t===this.add(d,1))return'grace';return'expired'},
+ missed(c){const last=Math.min(this.total(c),this.dayNo(c));const out=[];for(let n=1;n<=last;n++){const s=this.status(c,n);if(s==='expired'||s==='late')out.push(n)}return out},
+ graceDay(c){const n=this.dayNo(c)-1;return n>=1&&n<=this.total(c)&&this.status(c,n)==='grace'?n:0},
+ challenge(c){if(this.missed(c).length)return'Challenge Failed';return this.graceDay(c)?'At Risk':'Active'},
+ hoursLeft(){const n=new Date();return((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/36e5)},
+ calendarStage(n){const w=Math.ceil(Math.max(1,n)/7);return w<=3?1:w<=6?2:w<=10?3:w<=14?4:w<=20?5:6}
+};
+
+/* ===== storageService ===== */
+const storageService={
+ KEY:'poAcademy.v1',ok:true,
+ blank(){return{v:1,challenge:{start:'2027-01-01',done:{},ext:0,free:false,attempts:[]},level:1,essays:[],mistakes:{},vocab:[],lessons:{},drills:[],quizzes:[],drafts:{},exam:null,baseline:{},settings:{font:17,strict:false}}},
+ merge(o){const b=this.blank();if(!o||typeof o!=='object')return b;for(const k in b){if(o[k]===undefined||o[k]===null)continue;
+   if(Array.isArray(b[k])){if(Array.isArray(o[k]))b[k]=o[k].filter(x=>x&&typeof x==='object')}
+   else if(b[k]&&typeof b[k]==='object')b[k]=Object.assign(b[k],o[k]);
+   else if(k==='exam'){if(typeof o[k]==='object'&&Array.isArray(o[k].qs))b[k]=o[k]}else if(typeof o[k]===typeof b[k])b[k]=o[k]}
+  if(!/^\d{4}-\d\d-\d\d$/.test(b.challenge.start))b.challenge.start='2027-01-01';
+  if(!b.challenge.done)b.challenge.done={};if(!Array.isArray(b.challenge.attempts))b.challenge.attempts=[];
+  return b},
+ load(){try{const r=localStorage.getItem(this.KEY);return this.merge(r?JSON.parse(r):null)}catch(e){this.ok=false;return this.blank()}},
+ save(s){try{localStorage.setItem(this.KEY,JSON.stringify(s));this.ok=true}catch(e){this.ok=false}return this.ok}
+};
+
+/* ===== grammarEngine (rule based, offline) ===== */
+const grammarEngine=(()=>{
+ const R=[];
+ const keep=(o,n)=>o&&n&&o[0]===o[0].toUpperCase()&&o[0]!==o[0].toLowerCase()?n[0].toUpperCase()+n.slice(1):n;
+ /* add(id,regex,replacement,category,label,why,example) ; replacement: string with $1, or function */
+ const add=(id,re,rep,cat,label,why,ex)=>R.push({id,re,rep,cat,label,why,ex});
+ const GE='Grammar Error',UN='Unnatural Expression',SP='Stylistic Preference';
+ /* punctuation & capitals */
+ add('cap-i',/(?<![\w.])i(?=[\s,'’!?]|$|\.(?!e))/g,'I','Capitalisation',GE,'The word "I" is always a capital letter.','I want to join a bank.');
+ add('cap-start',/(?<=^\s*|[.!?]\s+|\n\s*)(?<!\b(?:e\.g|i\.e|etc|vs|Mr|Mrs|Dr)\.\s+)[a-z]+\b/g,m=>m[0][0].toUpperCase()+m[0].slice(1),'Capitalisation',GE,'A sentence begins with a capital letter.','Banks help people.');
+ add('cap-proper',/\b(india|indian|rbi|sbi|ibps|upi|english|monday|january)\b/g,m=>['rbi','sbi','ibps','upi'].includes(m[0])?m[0].toUpperCase():m[0][0].toUpperCase()+m[0].slice(1),'Capitalisation',GE,'Names and short forms take capitals.','The RBI is in India.');
+ add('space-before',/[ \t]+(?=[,.!?;:])/g,'','Spacing',GE,'Do not put a space before a punctuation mark.','Save money, please.');
+ add('space-after',/([,;!?]|(?<=[a-z]{2})\.)(?=[A-Za-z]{2})/g,'$1 ','Spacing',GE,'Put one space after a punctuation mark.','First, we save.');
+ add('double-space',/(?<=\S)[ \t]{2,}(?=\S)/g,' ','Spacing',SP,'Use a single space between words.','Banks are safe.');
+ add('double-punct',/([,!?])\1+|\.{2}(?!\.)/g,m=>m[0][0],'Punctuation',GE,'Use only one punctuation mark.','It is useful.');
+ add('full-stop',/(?<=[A-Za-z0-9)"'])(?=\s*$)/g,'.','Full Stops',GE,'End every sentence with a full stop.','Banks are important.');
+ add('intro-comma',/(?<=^|[.!?]\s+|\n)(however|moreover|therefore|furthermore|firstly|secondly|finally|in conclusion|for example|in addition|on the other hand|consequently)(?=\s+[A-Za-z])(?!\s+(?:much|many)\b)/gi,'$1,','Commas',GE,'Put a comma after an opening linking word.','However, risks remain.');
+ add('repeat-word',/\b(?!that\b|had\b|very\b)([A-Za-z]+)\s+\1\b/gi,'$1','Spelling',GE,'The same word is repeated.','the bank (not: the the bank)');
+ add('run-on',/(?<=[a-z]) (secondly|thirdly|moreover|furthermore)\b,?/g,m=>'. '+m[1][0].toUpperCase()+m[1].slice(1)+',','Full Stops',GE,'This linking word starts a new sentence.','It saves time. Secondly, it is safe.');
+ add('facing-problem',/\b(fac(?:e|es|ing) )problem\b(?= like| such)/gi,'$1problems','Singular/Plural',GE,'Use the plural when examples of several problems follow.','facing problems such as fraud');
+ /* articles */
+ add('a-to-an',/\b([Aa]) (?=(?!uni|use|usu|uti|eu|one\b|once\b)[aeiou][a-z]|honest|hour|honou?r|(?:RBI|SBI|ATM|OTP|MBA|NPA|SMS)\b)/g,'$1n ','Articles',GE,'Use "an" before a vowel sound.','an account, an hour, an ATM');
+ add('an-to-a',/\b([Aa])n (?=(?!hour|honest|honou)[bcdfghjklmnpqrstvwxyz][a-z]|university|unit\b|useful|user|unique|European|UPI\b)/g,'$1 ','Articles',GE,'Use "a" before a consonant sound.','a bank, a user, a UPI ID');
+ add('the-rbi',/(?<!\b(?:[Tt]he|[Aa]n?)\s)\bRBI\b(?!['’-]|\s+(?:Act|rules|guidelines|complaint|policy|officer|governor|circular))/g,'the RBI','Articles',GE,'Use "the" before the RBI.','The RBI regulates banks.');
+ add('the-adj',/\b(in|of|to|for|on) (Indian economy|government sector|banking sector|rural sector|internet)\b/g,'$1 the $2','Articles',GE,'This specific noun needs "the".','in the Indian economy');
+ add('the-gov',/(?<=^|[.!?]\s+|\n)([Gg]overnment)(?=\s+(?:should|must|has|have|is|can|will|needs?)\b)/g,'The government','Articles',GE,'Use "the" before government when you mean a particular one.','The government should act.');
+ add('a-superlative',/\b(is|are|was) (a|an) (best|biggest|most important|greatest)\b/gi,'$1 the $3','Articles',GE,'A superlative takes "the".','the best option');
+ /* subject-verb agreement */
+ const AUX='(?<!\\b(?:does|did|will|would|can|could|should|shall|may|might|must|to|let|make|makes|help|helps|and|or|if|than|of)\\s)';
+ const sub={have:'has',do:'does',"don't":"doesn't",are:'is',were:'was'};
+ add('sva-sing',new RegExp(AUX+"\\b(he|she|it) (have|do|don['’]t|are)\\b",'gi'),m=>m[1]+' '+sub[m[2].toLowerCase().replace('’',"'")],'Subject–Verb Agreement',GE,'He, she and it take a singular verb.','It has many benefits.');
+ const plu={is:'are',was:'were',has:'have',does:'do',"doesn't":"don't"};
+ add('sva-plur',/(?<!\b(?:of|with|to|for|from|among|between)\s)\b(they|we|people|banks|customers|students|farmers|women|children) (is|was|has|does|doesn['’]t)\b/gi,m=>m[1]+' '+plu[m[2].toLowerCase().replace('’',"'")],'Subject–Verb Agreement',GE,'A plural subject takes a plural verb.','People are using mobile phones.');
+ const V3={save:'saves',help:'helps',give:'gives',make:'makes',need:'needs',provide:'provides',reduce:'reduces',play:'plays',offer:'offers',allow:'allows',create:'creates',increase:'increases',improve:'improves',affect:'affects',want:'wants',use:'uses',bring:'brings'};
+ add('sva-s',new RegExp(AUX+'\\b(he|she|it|[Tt]he government|[Tt]he bank|[Tt]echnology|[Dd]igital banking|[Ee]ducation|[Ii]nflation) ('+Object.keys(V3).join('|')+')\\b','gi'),m=>m[1]+' '+V3[m[2].toLowerCase()],'Subject–Verb Agreement',GE,'A singular subject takes a verb ending in -s in the simple present.','It saves time.');
+ add('sva-gov',/\b([Tt]he government|[Tt]he bank|[Gg]overnment) (have|are)\b/g,m=>m[1]+' '+(m[2]==='have'?'has':'is'),'Subject–Verb Agreement',GE,'Treat this collective noun as singular in formal writing.','The government has a plan.');
+ add('there-is',/\b([Tt]here) is (many|several|two|three)\b/g,'$1 are $2','Subject–Verb Agreement',GE,'Use "there are" with plural nouns.','There are many banks.');
+ /* number */
+ add('peoples',/\b[Pp]eoples\b/g,m=>keep(m[0],'people'),'Singular/Plural',GE,'"People" is already plural.','many people');
+ add('uncount',/\b(informations|advices|equipments|furnitures|knowledges|softwares|feedbacks|infrastructures|datas|awarenesses)\b/gi,m=>m[1].slice(0,-1),'Singular/Plural',GE,'This noun has no plural form.','useful information');
+ add('a-uncount',/\b(a|an) (awareness|information|advice|knowledge|equipment|research)\b(?!\s+(?:programme|campaign|drive|centre|report|paper|desk|system|sheet))/gi,'$2','Articles',GE,'Uncountable nouns do not take "a" or "an".','give awareness, give advice');
+ const PL='benefit|problem|bank|customer|service|challenge|scheme|measure|reason|option|step|way|job|country|risk|advantage|skill|account|village|student';
+ const pl=w=>w.toLowerCase()==='country'?'countries':w+'s';
+ add('many-sing',new RegExp('\\b(many|several|various|these|those|two|three) ('+PL+')\\b(?![\\s-]+(?:manager|account|system|sector|centre|provider|holder|loan|card|based|programme))','gi'),m=>m[1]+' '+pl(m[2]),'Singular/Plural',GE,'After this word the noun must be plural.','many benefits');
+ add('one-of',new RegExp('\\b(one of the(?: (?:main|major|best|biggest|most important))?) ('+PL+')\\b(?![\\s-]+(?:manager|system|sector|provider|holder))','gi'),m=>m[1]+' '+pl(m[2]),'Singular/Plural',GE,'"One of the" is followed by a plural noun.','one of the main problems');
+ /* verbs and tenses */
+ const BASE={helps:'help',gives:'give',makes:'make',saves:'save',provides:'provide',reduces:'reduce',takes:'take',gets:'get',goes:'go',uses:'use',has:'have',is:'be'};
+ add('modal-s',new RegExp('\\b(can|could|will|would|should|must|may|might) ('+Object.keys(BASE).join('|')+')\\b','gi'),m=>m[1]+' '+BASE[m[2].toLowerCase()],'Tenses',GE,'After a modal verb, use the base form.','It can help people.');
+ const PP={went:'gone',gave:'given',took:'taken',did:'done',saw:'seen',came:'come',began:'begun',wrote:'written',grew:'grown',rose:'risen'};
+ add('have-past',new RegExp('\\b(has|have|had) ('+Object.keys(PP).join('|')+')\\b','gi'),m=>m[1]+' '+PP[m[2].toLowerCase()],'Tenses',GE,'After has/have/had use the third form (V3).','Prices have risen.');
+ const DB={went:'go',gave:'give',took:'take',came:'come',got:'get',made:'make',saw:'see',helped:'help',increased:'increase'};
+ add('did-past',new RegExp('\\b(did not|didn[\'’]t) ('+Object.keys(DB).join('|')+')\\b','gi'),m=>m[1]+' '+DB[m[2].toLowerCase()],'Tenses',GE,'After "did not" use the first form (V1).','They did not go.');
+ add('perfect-year',/\b(has|have) (launched|started|introduced|established|passed|announced|occurred)(?=(?: [a-z]+){0,3} in (?:19|20)\d\d\b)/gi,m=>m[2],'Tenses',GE,'With a finished past time such as a year, use the simple past. If the subject received the action, write "was/were …".','India introduced GST in 2017.');
+ add('since-for',/\bsince (?=(?:\d+|many|several|two|three|four|five|ten) (?:years|months|days|weeks|decades))/gi,m=>keep(m[0],'for '),'Prepositions',GE,'Use "for" with a length of time and "since" with a starting point.','for five years / since 2020');
+ add('am-agree',/\b(I) am agree\b/gi,'$1 agree','Tenses',GE,'"Agree" is a verb and does not need "am".','I agree.');
+ add('is-having',/\b(is|are) having (a|an|many|several|no)\b/gi,m=>(m[1].toLowerCase()==='is'?'has':'have')+' '+m[2],'Tenses',UN,'For possession, use the simple present.','India has many banks.');
+ /* prepositions and Indian English */
+ const ph=(id,re,rep,why,ex,cat='Prepositions',lab=GE)=>add(id,re,m=>keep(m[0],m[0].replace(new RegExp(re.source,'i'),rep)),cat,lab,why,ex);
+ ph('discuss-about',/\b(discuss|discusses|discussed) about\b/gi,'$1','"Discuss" takes no preposition.','Let us discuss the issue.');
+ ph('emphasise-on',/\b(emphasi[sz]es?|emphasi[sz]ed|stress(?:es|ed)?) on\b(?= the| this| a)/gi,'$1','This verb takes a direct object.','We must emphasise the need.');
+ ph('comprise-of',/\b(comprises?) of\b/gi,'$1','"Comprise" takes no "of".','The panel comprises six members.');
+ ph('despite-of',/\bdespite of\b/gi,'despite','Say "despite", or "in spite of".','despite the risk');
+ ph('depend-of',/\b(depends?|depending) of\b/gi,'$1 on','"Depend" takes "on".','It depends on income.');
+ ph('interested',/\binterested on\b/gi,'interested in','Say "interested in".','interested in banking');
+ ph('married-with',/\bmarried with (?=a |an |him|her)/gi,'married to ','Say "married to".','married to a teacher');
+ ph('good-in',/\bgood in (?=typing|writing|speaking|reading|solving)/gi,'good at ','Use "good at" for skills.','good at typing');
+ ph('go-bank',/\b(go|goes|going|went|visit the) (bank|market|office)\b(?<!visit the \w+)/gi,'$1 to the $2','"Go" needs "to the" before this place.','go to the bank');
+ ph('revert-back',/\b(revert|return|repeat|reply) back\b/gi,'$1','"Back" is not needed.','Please reply.','Word Choice',UN);
+ ph('more-er',/\bmore (better|easier|faster|bigger|cheaper|safer)\b/gi,'$1','Do not use "more" with a comparative.','better service','Word Choice');
+ ph('cope-up',/\b(cope|copes|coping) up with\b/gi,'$1 with','Say "cope with".','cope with stress','Unnatural Expressions / Indianisms',UN);
+ ph('according-me',/\baccording to me\b/gi,'in my opinion','"According to" refers to other people or sources.','In my opinion, it is useful.','Unnatural Expressions / Indianisms',UN);
+ ph('nowadays',/\bnow[ -]a[ -]days\b/gi,'nowadays','It is one word.','Nowadays, payments are digital.','Spelling');
+ ph('needful',/\bdo the needful\b/gi,'take the necessary action','This phrase sounds dated.','Kindly take the necessary action.','Unnatural Expressions / Indianisms',UN);
+ ph('prepone',/\bprepone\b/gi,'advance','"Prepone" is mainly Indian English.','advance the meeting','Unnatural Expressions / Indianisms',UN);
+ /* contractions, informal words, fillers */
+ const CON={"don't":'do not',"dont":'do not',"doesn't":'does not',"doesnt":'does not',"didn't":'did not',"can't":'cannot',"cant":'cannot',"won't":'will not',"isn't":'is not',"aren't":'are not',"wasn't":'was not',"shouldn't":'should not',"couldn't":'could not',"wouldn't":'would not',"haven't":'have not',"hasn't":'has not',"it's":'it is',"its very":'it is very',"that's":'that is',"there's":'there is',"we're":'we are',"they're":'they are',"i'm":'I am',"let's":'let us'};
+ add('contraction',new RegExp("\\b("+Object.keys(CON).join('|').replace(/'/g,"['’]")+")\\b",'gi'),m=>keep(m[0],CON[m[0].toLowerCase().replace('’',"'")]),'Informal Phrasing',SP,'Write full forms in formal exam answers.','do not, it is');
+ const INF={gonna:'going to',wanna:'want to',kids:'children',guys:'people',stuff:'material','lots of':'many','a lot of':'much','ok':'acceptable','etc etc':'etc.'};
+ add('informal',new RegExp('\\b('+Object.keys(INF).join('|')+')\\b','gi'),m=>keep(m[0],INF[m[0].toLowerCase()]),'Informal Phrasing',SP,'Use a formal word. Check that "many" (countable) or "much" (uncountable) fits.','many benefits');
+ add('filler',/\b(basically|actually|you know|I mean|literally)\b,?\s+/gi,'','Spoken Fillers',SP,'Spoken fillers add no meaning.','Banks are important.');
+ add('very-very',/\bvery very\b/gi,'extremely','Spoken Fillers',SP,'Avoid doubling "very".','extremely useful');
+ /* spelling */
+ const SPL={recieve:'receive',seperate:'separate',goverment:'government',govt:'government',enviroment:'environment',occured:'occurred',untill:'until',definately:'definitely',benifit:'benefit',benifits:'benefits',becuase:'because',beacuse:'because',acheive:'achieve',developement:'development',dependance:'dependence',finacial:'financial',transction:'transaction',oppurtunity:'opportunity',adress:'address',necesary:'necessary',neccessary:'necessary',sucess:'success',succesful:'successful',wich:'which',teh:'the',thier:'their',awarness:'awareness',econmy:'economy',costumer:'customer',writting:'writing',begining:'beginning',proffesional:'professional',responsibilty:'responsibility',technolgy:'technology',maintainance:'maintenance',improvment:'improvement',implimentation:'implementation',poeple:'people',alot:'a lot',loose_money:'lose money'};
+ add('spelling',new RegExp('\\b('+Object.keys(SPL).filter(k=>!k.includes('_')).join('|')+')\\b','gi'),m=>keep(m[0],SPL[m[0].toLowerCase()]),'Spelling',GE,'Check the spelling.','receive, separate, government');
+
+ const colour=c=>['Punctuation','Full Stops','Commas','Capitalisation','Spacing'].includes(c)?'amber':['Informal Phrasing','Word Choice','Spoken Fillers','Unnatural Expressions / Indianisms'].includes(c)?'blue':'red';
+ function check(text,ignored={}){
+  const found=[];
+  R.forEach((r,pri)=>{const re=new RegExp(r.re.source,r.re.flags);let m;
+   while((m=re.exec(text))){const s=m.index,o=m[0];
+    let n=typeof r.rep==='function'?r.rep(m):r.rep.replace(/\$(\d)/g,(_,i)=>m[i]||'');
+    if(o===''){re.lastIndex++;if(!text.trim())continue}
+    if(n!==o)found.push({id:r.id,start:s,end:s+o.length,orig:o,fix:n,cat:r.cat,label:r.label,why:r.why,ex:r.ex,pri,color:colour(r.cat)})}});
+  /* one issue per span: a zero-width insert counts as one position */
+  found.sort((a,b)=>a.start-b.start||a.pri-b.pri);
+  const out=[];let used=-1;
+  for(const f of found){if(ignored[f.id+'|'+f.orig])continue;if(f.start<used||(f.start===used&&out.length&&out[out.length-1].start===f.start))continue;out.push(f);used=f.end}
+  /* capitalise a replacement that now starts a sentence */
+  out.forEach(f=>{if(f.fix&&f.start!==f.end&&/(^|[.!?]\s+|\n\s*)$/.test(text.slice(0,f.start)))f.fix=f.fix[0].toUpperCase()+f.fix.slice(1)});
+  return out.filter(f=>f.fix!==f.orig)}
+ const apply=(t,i)=>t.slice(0,i.start)+i.fix+t.slice(i.end);
+ function fixAll(text,ignored,cat){let t=text;for(let pass=0;pass<4;pass++){const is=check(t,ignored).filter(i=>!cat||i.cat===cat);if(!is.length)break;
+   [...is].sort((a,b)=>b.start-a.start).forEach(i=>{t=apply(t,i)})}return t}
+ return{check,apply,fixAll,colour}
+})();
+
+/* ===== paraphraseEngine (Free Local Engine) : [level, phrase, [choices], note] ===== */
+const paraphraseEngine=(()=>{
+ const M=[];const a=(l,p,c,n)=>M.push({l,p,c:c.split('|'),n});
+ [["don't","do not"],["doesn't","does not"],["can't","cannot"],["won't","will not"],["isn't","is not"],["aren't","are not"],["it's","it is"],["didn't","did not"],["shouldn't","should not"]].forEach(x=>a(1,x[0],x[1],'Full forms are formal.'));
+ a(1,'now a days','nowadays|at present|today','All three mean the present time.');a(1,'very very','extremely|highly','Avoid repetition.');a(1,'basically ','','Filler removed.');a(1,'actually ','','Filler removed.');
+ M.push({l:1,p:'a lot of',c:['a great deal of','considerable'],n:'Used before uncountable nouns.',after:/^ (?:money|time|information|work|effort|support|water|paper|cash)\b/i});M.push({l:1,p:'a lot of',c:['many','numerous','several'],n:'Used before plural nouns.',after:/^ (?:people|children|[a-z]+[^s\s]s)\b/i});
+ a(1,'kids','children|young people','"Kids" is informal.');
+ a(2,'in my opinion','in my view|I believe that|it appears to me that','Keeps it as your opinion.');a(2,'very important','crucial|vital|essential','"Essential" means it cannot be done without.');a(2,'very good','highly beneficial|excellent|commendable','"Commendable" praises an action.');a(2,'very big','substantial|enormous|considerable','For size or amount.');
+ a(2,'but','however,|yet','Used only at the start of a sentence.');a(2,'so','therefore,|consequently,|hence,','Used only at the start of a sentence.');a(2,'also,','moreover,|in addition,|furthermore,','Adds a point.');
+ a(2,'nowadays','at present|in recent times|today','Time expression.');a(2,'deal with','address|handle|tackle','For problems.');a(2,'find out','determine|ascertain|identify','For facts.');a(2,'look into','examine|investigate','For issues.');M.push({l:2,p:'good',c:['beneficial','useful'],n:'Choose by meaning.',before:/\b(?:is|are|be) $/i,after:/^(?= for\b|[.,!?]|\s*$)/});a(2,'bad','harmful|adverse|unfavourable','"Adverse" suits effects.');a(2,'big','large|major|significant','"Large" is for size only.');a(2,'problems','challenges|difficulties|concerns','"Concerns" means worries.');
+ a(3,'important','significant|crucial|pivotal','Do not overuse "pivotal".');a(3,'buy','purchase|acquire','Formal for buy.');
+ const nx=(p,c,note,before,after)=>M.push({l:3,p,c:c.split('|'),n:note,before,after});
+ const OBJ=/^ (?:a |an )?(?:loan|information|support|service|training|advice)s?\b/i;
+ nx('get','obtain|receive|secure','"Secure" suggests effort.',null,/^ (?:a |an |the )?(?:loan|job|benefit|certificate|information|account|refund)s?\b/i);
+ nx('give','provide|offer','Supplies something.',null,OBJ);nx('gives','provides|offers','Supplies something.',null,OBJ);
+ nx('start','commence|initiate','Formal for start.',/\bto $/i);
+ nx('show','demonstrate|indicate|reveal','"Indicate" is weaker than "demonstrate".',/\bto $/i);
+ a(3,'in conclusion','to conclude|to sum up|overall','Closing phrase.');
+ M.sort((x,y)=>y.p.length-x.p.length);
+ const cap=(o,n)=>n&&/^[A-Z]/.test(o)?n[0].toUpperCase()+n.slice(1):n;
+ function sentence(s,level){
+  const parts=[{t:s}];
+  for(const m of M){if(m.l>level)continue;
+   for(let i=0;i<parts.length;i++){const p=parts[i];if(p.alts)continue;
+    const startOnly=m.p==='but'||m.p==='so';
+    const re=new RegExp((startOnly?'^(\\s*)':'(^|[^A-Za-z])')+'('+m.p.replace(/'/g,"['’]")+')'+(/[a-z]$/i.test(m.p)?'(?![A-Za-z])':''),'i');
+    if(startOnly&&i>0)continue;
+    const x=re.exec(p.t);if(!x)continue;
+    const at=x.index+x[1].length,o=x[2];
+    /* skip risky contexts */
+    if(m.before&&!m.before.test(p.t.slice(0,at)))continue;
+    if(m.after&&!m.after.test(p.t.slice(at+o.length)))continue;
+    if(startOnly&&/^\s*(?:much|many|that|far)\b/i.test(p.t.slice(at+o.length)))continue;
+    let after=p.t.slice(at+o.length);if(/,$/.test(m.c[0]))after=after.replace(/^,/,'');
+    parts.splice(i,1,{t:p.t.slice(0,at)},{o,t:cap(o,m.c[0]),alts:m.c.map(c=>cap(o,c)),n:m.n},{t:after});i++}}
+  return parts}
+ function run(text,level){return(String(text).match(/[^.!?\n]+[.!?]*\s*|\n+|[.!?]+\s*/g)||[]).map(s=>({orig:s,parts:sentence(s,level),on:true}))}
+ const out=rows=>rows.map(r=>r.on?r.parts.map(p=>p.t).join(''):r.orig).join('');
+ return{run,out}
+})();
+
+/* ===== typingTracker ===== */
+const typingTracker={
+ create(prev=''){return{activeMs:0,last:0,typed:0,edits:0,prev}},
+ input(t,value,inputType,now){
+  if(t.last){const gap=now-t.last;if(gap>0&&gap<=10000)t.activeMs+=gap}t.last=now;
+  const d=value.length-t.prev.length;
+  if(/^delete|^history/.test(inputType||'')||d<0)t.edits++;
+  if(d>0&&!/Paste|Drop/i.test(inputType||''))t.typed+=d;
+  t.prev=value},
+ wpm(chars,ms){return ms>=3000?Math.round(chars/5/(ms/60000)):0},
+ compare(target,typed){let ok=0;for(let i=0;i<typed.length;i++)if(typed[i]===target[i])ok++;return{ok,errors:typed.length-ok,acc:typed.length?Math.round(ok/typed.length*100):100}}
+};
+
+/* ===== evaluatorEngine : strict practice estimate, NOT official marking ===== */
+const evaluatorEngine={
+ LINK:/\b(however|moreover|therefore|furthermore|firstly|secondly|finally|in addition|in conclusion|to conclude|for example|for instance|consequently|although|whereas|because|while|thus|hence|also|yet)\b/gi,
+ evaluate(text,lesson,range){
+  const w=wordsOf(text),n=w.length,low=w.map(x=>x.toLowerCase()),sents=sentencesOf(text),issues=grammarEngine.check(text);
+  const grammar=issues.filter(i=>i.color==='red'),punct=issues.filter(i=>i.color==='amber'||i.cat==='Spelling'),style=issues.filter(i=>i.color==='blue');
+  const per100=n?grammar.length*100/n:0;
+  const keys=(lesson.keys||[]).map(k=>k.toLowerCase());
+  const hit=keys.filter(k=>low.some(x=>x===k||(k.length>3&&x.startsWith(k))));
+  const cover=keys.length?Math.min(1,hit.length/Math.min(keys.length,Math.max(3,Math.round(keys.length*.6)))):.6;
+  const len=range.min?Math.min(1,n/range.min):1;
+  const paras=text.split(/\n+/).filter(x=>x.trim()).length;
+  const links=new Set((text.match(this.LINK)||[]).map(x=>x.toLowerCase())).size;
+  const ttr=n?new Set(low).size/Math.min(n,n):0;
+  const long=low.filter(x=>x.length>=8).length/(n||1);
+  const starts=sents.map(s=>(s.split(/\s+/)[0]||'').toLowerCase());
+  const variety=starts.length?new Set(starts).size/starts.length:0;
+  const concl=/\b(in conclusion|to conclude|to sum up|therefore|thus|overall|hence)\b/i.test(sents.slice(-2).join(' '));
+  const nums=(text.match(/\d+(?:\.\d+)?\s*(?:%|per ?cent|crore|lakh|million|billion)/gi)||[]).length;
+  const absolute=(text.match(/\b(always|never|all people|everyone knows|100%)\b/gi)||[]).length;
+  const runOn=sents.filter(s=>wordsOf(s).length>32).length;
+  const clamp=(v,m)=>Math.max(0,Math.min(m,Math.round(v)));
+  const s={
+   content:clamp(22*cover*len,25),
+   organisation:clamp((sents.length>=3?6:sents.length*2)+Math.min(6,links*2)+(concl?4:0)+(range.min<80?2:Math.min(3,paras))-runOn*2,20),
+   grammar:clamp((19-per100*1.6-runOn)*(n<15?n/15:1),20),
+   vocabulary:clamp((4+ttr*5+long*14-style.length)*len,15),
+   accuracy:clamp((8-nums*2-absolute)*cover*len,10),
+   presentation:clamp((10-(n?punct.length*100/n:0)*.8)*len,10)};
+  let total=Object.values(s).reduce((a,b)=>a+b,0);
+  const notes=[];
+  const english=low.filter(x=>/^(the|a|an|is|are|of|to|and|in|it|for|on|with|can|be|this|that|we|they|people)$/.test(x)).length/(n||1);
+  if(n<10){total=Math.min(total,10);notes.push('Too short to judge.')}
+  else if(english<.12){total=Math.min(total,20);notes.push('This does not read like connected English sentences.')}
+  if(keys.length&&hit.length<2){total=Math.min(total,35);notes.push('The essay seems to be off the topic.')}
+  if(len<.6){total=Math.min(total,40);notes.push('Far below the word limit.')}
+  if(range.max&&n>range.max*1.1){total=Math.max(0,total-5);notes.push('Over the word limit: 5 marks deducted.')}
+  total=Math.min(total,88);
+  const cefr=total<30?'A1–A2':total<50?'A2–B1':total<65?'B1':total<78?'B1+–B2':'B2 (practice estimate)';
+  const HIN=['since-for','discuss-about','according-me','cope-up','needful','prepone','is-having','am-agree','revert-back','uncount','peoples','emphasise-on'];
+  const ART=['Articles'];
+  const diag={gaps:issues.filter(i=>!HIN.includes(i.id)&&i.color==='red').length,habits:issues.filter(i=>HIN.includes(i.id)).length,order:runOn,articles:issues.filter(i=>ART.includes(i.cat)).length,punct:punct.length,style:style.length};
+  const weakest=Object.entries(s).map(([k,v])=>[k,v/{content:25,organisation:20,grammar:20,vocabulary:15,accuracy:10,presentation:10}[k]]).sort((a,b)=>a[1]-b[1])[0][0];
+  const next={content:'Plan 3 points before typing. Cover cause or benefit, challenge and solution.',organisation:'Write an introduction, a body and a conclusion. Add linking words such as "However" and "Therefore".',grammar:'Do the Mistake Drill, then rewrite this essay without looking at it.',vocabulary:'Replace repeated words. Learn 3 words from your Vocab cards today.',accuracy:'Write only facts you have verified. Avoid "always" and "never".',presentation:'Before submitting, check every capital letter and full stop.'}[weakest];
+  const compare={missed:keys.filter(k=>!hit.includes(k)),intro:sents[0]&&wordsOf(sents[0]).length<7?'Your introduction is very short. Define or set up the topic.':'Check that your first sentence names the topic clearly.',concl:concl?'You have a conclusion signal. Make sure it adds a final view.':'No clear conclusion. Start the last lines with "In conclusion".',under:range.min&&n<range.min?`You need about ${range.min-n} more words to develop your points.`:'Length reaches the target.',
+   repeats:Object.entries(low.filter(x=>x.length>4).reduce((o,x)=>(o[x]=(o[x]||0)+1,o),{})).filter(x=>x[1]>=4).map(x=>x[0]+' ×'+x[1])};
+  return{total,parts:s,cefr,diag,next,notes,compare,words:n,per100:Math.round(per100*10)/10,errors:issues.length,inRange:n>=range.min&&(!range.max||n<=range.max),issues}
+ }
+};
+
+/* ===== examPaletteEngine ===== */
+const examPaletteEngine={
+ state(q){const ans=q.type==='mcq'?q.choice!==null:!!String(q.text||'').trim();if(q.marked)return ans?'am':'mk';if(!q.visited)return'nv';return ans?'an':'na'},
+ counts(qs){const c={nv:0,na:0,an:0,mk:0,am:0};qs.forEach(q=>c[this.state(q)]++);return c},
+ NAMES:{nv:'Not Visited',na:'Not Answered',an:'Answered',mk:'Marked for Review',am:'Answered & Marked for Review (evaluated on submit)'}
+};
+
+/* ===== dailySyncService ===== */
+const dailySyncService={
+ prompt(date){return `Today is ${date}. Find today's most useful banking or economy editorial for SBI PO / IBPS PO Mains from The Hindu, Indian Express, Business Standard, Economic Times, RBI or PIB. Use only facts you can verify and do not invent numbers, dates or schemes. If you cannot search the web, say so inside "summary" and write general analysis only. Use your own words (do not copy the article). Reply with ONE JSON code block only, in this shape:
+{"title":"essay topic","theme":"theme","summary":"5 simple sentences","keys":["6 to 8 single-word key ideas"],"facts":[{"text":"...","type":"Verified Fact or General Analysis","source":"name and link"}],"vocab":[{"word":"","meaning":"","example":""}],"mcqs":[{"q":"","options":["","","",""],"answer":0,"explain":""}],"modelEssay":"200 to 250 words","letter":"one letter or email writing task"}
+Give exactly 5 mcqs. "answer" is the position 0 to 3 of the correct option.`},
+ parse(raw){
+  let t=String(raw||'').trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');
+  if(a<0||b<=a)return{error:'I could not find a JSON block. Copy the whole reply, starting at { and ending at }.'};
+  let o;try{o=JSON.parse(t.slice(a,b+1))}catch(e){return{error:'The JSON block is broken. Ask the chat: "Send it again as one valid JSON block."'}}
+  const str=v=>typeof v==='string'?v.slice(0,6000):'';
+  const arr=v=>Array.isArray(v)?v:[];
+  if(!str(o.title).trim())return{error:'The lesson has no "title".'};
+  const lesson={title:str(o.title),theme:str(o.theme)||'Imported lesson',summary:str(o.summary),letter:str(o.letter),model:str(o.modelEssay),
+   keys:arr(o.keys).map(str).filter(Boolean),
+   facts:arr(o.facts).filter(x=>x&&str(x.text)).map(x=>({text:str(x.text),type:str(x.type)||'General Analysis',source:str(x.source)})),
+   vocab:arr(o.vocab).filter(x=>x&&str(x.word)).map(x=>({word:str(x.word),meaning:str(x.meaning),example:str(x.example)})),
+   mcqs:arr(o.mcqs).filter(m=>m&&str(m.q)&&Array.isArray(m.options)&&m.options.length>=2&&Number.isInteger(m.answer)&&m.answer>=0&&m.answer<m.options.length).map(m=>({q:str(m.q),options:m.options.map(x=>String(x)),answer:m.answer,explain:str(m.explain)}))};
+  return{lesson}}
+};
+/* ===== app ===== */
+const DC=dateChallengeEngine;
+let S=storageService.load();
+let U={tab:'today',day:null,write:'essay',rv:null,para:null,level:2,evalId:null,palOpen:false,card:0,flip:false,report:7,drill:null};
+let timers={};
+const clearTimers=()=>{Object.values(timers).forEach(clearInterval);timers={}};
+const save=()=>{if(!storageService.save(S))toast('This device could not save your work. Free some space or leave private mode, then export a backup.')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3800)}
+const B=(a,label,arg,cls='',extra='')=>`<button data-a="${a}" data-v="${h(arg??'')}" class="${cls}" ${extra}>${label}</button>`;
+const card=(x)=>`<div class="card">${x}</div>`;
+const stat=(k,v,id)=>`<div class="stat">${k}<b ${id?'id="'+id+'"':''}>${v}</b></div>`;
+function modal(title,body,btns){$('#modal').innerHTML=`<div class="overlay"><div class="modal" role="dialog"><h2>${title}</h2>${body}<div class="row">${btns||B('close','Close')}</div></div></div>`}
+const closeModal=()=>$('#modal').innerHTML='';
+async function copy(text,msg){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){try{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(_){}}
+ if(ok)toast(msg||'Copied.');else modal('Copy by hand','<p>Press and hold inside the box, choose Select all, then Copy.</p><textarea readonly>'+h(text)+'</textarea>')}
+function download(name,text,type){try{const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Download started: '+name+'. If nothing happens, use the Copy button.')}catch(e){toast('Download is not possible here. Use the Copy button.')}}
+const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+
+/* ----- day and lesson ----- */
+const started=()=>DC.today()>=S.challenge.start;
+const todayNo=()=>Math.max(1,Math.min(DC.total(S.challenge),DC.dayNo(S.challenge)));
+const curDay=()=>U.day||todayNo();
+const stageNo=()=>Math.min(S.level,6);
+const stage=()=>DRILL_STAGES[stageNo()];
+function builtIn(n){
+ let i;if(n===1)i=0;else if(n===2)i=1;else if(n===7)i=4;else i=(n-1+Math.floor((n-1)/14)*3)%TOPICS.length;
+ const t=TOPICS[i],round=Math.floor((n-1)/14)%3;
+ const task=['Write an essay on: '+t.title+'.','Discuss the benefits and challenges: '+t.title+'.','Suggest practical measures on this subject: '+t.title+'.'][round];
+ return{...t,task,builtIn:true}}
+function lessonFor(n){const d=DC.dateOf(S.challenge,n),c=S.lessons[d];return c?{...c,task:c.raw?'Write a summary of these notes in your own words.':'Write an essay on: '+c.title+'.',mcqs:c.mcqs&&c.mcqs.length?c.mcqs:builtIn(n).mcqs,letter:c.letter||builtIn(n).letter}:builtIn(n)}
+function modelFor(L){if(L.model!==undefined)return L.model;const r=stage();if(r.max<=70)return L.short;
+ let out=[],n=0;const keep=[L.paras[0],L.paras[4]];n=wordsOf(keep.join(' ')).length;
+ for(const p of L.paras.slice(1,4)){if(n>=r.min)break;out.push(p);n+=wordsOf(p).length}
+ if(r.max<=130){const s=sentencesOf(L.paras[0])[0];return[s,...[1,2,3].map(i=>sentencesOf(L.paras[i]).slice(0,2).join(' ')),sentencesOf(L.paras[4]).slice(-1)[0]].join('\n\n')}
+ return[keep[0],...out,keep[1]].join('\n\n')}
+function syncVocab(L){let c=0;(L.vocab||[]).forEach(v=>{if(!S.vocab.some(x=>x.word.toLowerCase()===v.word.toLowerCase())){S.vocab.push({...v,id:uid()});c++}});if(c)save()}
+function markDay(n){const c=S.challenge;if(!started()||n<1||n>DC.total(c)||c.done[n])return;const d=DC.dateOf(c,n),t=DC.today();if(t<d)return;c.done[n]={on:t,onTime:t<=DC.add(d,1)};save()}
+function gate(){const cal=DC.calendarStage(started()?DC.dayNo(S.challenge):1);const st=stage();
+ const es=S.essays.filter(e=>!e.parent).slice(-3),dr=S.drills.slice(-3);
+ const acc=dr.length?Math.round(avg(dr.map(d=>d.acc))):0,g=es.length?Math.round(avg(es.map(e=>e.ev.per100))*10)/10:0;
+ const ready=es.length>=3&&dr.length>=3&&acc>=st.acc&&g<=st.gram&&(!st.wpm||avg(dr.map(d=>d.net))>=st.wpm);
+ return{cal,acc,g,ready,es:es.length,dr:dr.length}}
+function tryAdvance(){const g=gate();if(S.level<g.cal&&g.ready&&S.lastUp!==DC.today()){S.level++;S.lastUp=DC.today();save();toast('Well done. You moved to Stage '+S.level+'.')}}
+
+/* ----- shell ----- */
+const ICON={today:'<path d="M3 5h18v16H3zM3 10h18M8 2v5M16 2v5"/>',write:'<path d="M4 20h4L20 8l-4-4L4 16z"/>',grammar:'<path d="M4 13l5 5L20 6"/>',exam:'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/>',progress:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
+const TABS=['today','write','grammar','exam','progress'],PILLS=[['learn','Learn'],['model','Model'],['upgrade','Upgrade'],['evaluation','Evaluation'],['mistakes','Mistakes'],['vocab','Vocab'],['sync','Daily Sync'],['backup','Backup']];
+function go(tab){U.tab=tab;render();window.scrollTo(0,0)}
+function banners(){const c=S.challenge;let x='';
+ if(!storageService.ok)x+='<div class="banner red">Your browser is blocking local storage. Work is kept only until you close this page. Export a backup.</div>';
+ if(!started())return x+`<div class="banner blue"><b>Starts Jan 1, 2027 — ${DC.diff(DC.today(),c.start)} days left.</b> Explore freely. No day is counted as missed.</div>`;
+ const g=DC.graceDay(c);if(g&&!c.free)x+=`<div class="banner"><b>Missed — 1 Grace Day Left.</b> Day ${g}: <span id="grace">${DC.hoursLeft().toFixed(1)}</span> hours left until midnight.<div class="row">${B('rescue','Complete Missed Day Now',g,'pri')}</div></div>`;
+ const m=DC.missed(c);if(m.length&&!c.free)x+=`<div class="banner red"><b>Challenge Failed.</b> Missed: Day ${m[0]} (${DC.pretty(DC.dateOf(c,m[0]))}). Your essays, mistakes and words are safe.<div class="row">${B('askRestart','Restart Challenge from Day 1','', 'danger')}${B('freeMode','Continue in Free Practice Mode')}</div></div>`;
+ return x}
+function render(){
+ clearTimers();
+ document.documentElement.style.setProperty('--fs',(+S.settings.font||17)+'px');
+ $('#sub').textContent=started()?`Day ${todayNo()} of ${DC.total(S.challenge)} · Stage ${stageNo()} · ${S.challenge.free?'Free Practice':DC.challenge(S.challenge)}`:'Practice before Day 1 · Stage '+stageNo();
+ $('#pills').innerHTML=PILLS.map(p=>B('go',p[1],p[0],U.tab===p[0]?'on':'')).join('');
+ $('#nav').innerHTML=TABS.map(t=>`<button data-a="go" data-v="${t}" class="${U.tab===t?'on':''}"><svg class="ic" viewBox="0 0 24 24">${ICON[t]}</svg>${t[0].toUpperCase()+t.slice(1)}</button>`).join('');
+ $('#main').innerHTML=banners()+VIEW[U.tab]();
+ if(AFTER[U.tab])AFTER[U.tab]();
+ if($('#grace'))timers.grace=setInterval(()=>{if($('#grace'))$('#grace').textContent=DC.hoursLeft().toFixed(1);if(DC.today()!==U.date){U.date=DC.today();render()}},60000);
+}
+const VIEW={},AFTER={},ACT={};
+ACT.go=v=>go(v);ACT.close=closeModal;
+
+/* ----- Today ----- */
+const STAT={upcoming:['upcoming','Upcoming'],due:['due','Due Today'],completed:['completed','Completed'],late:['expired','Expired (practised late)'],grace:['grace','Missed — 1 Grace Day Left'],expired:['expired','Expired — Challenge Failed']};
+VIEW.today=()=>{const c=S.challenge,n=curDay(),L=lessonFor(n),ty=DC.type(c,n),st=stage(),g=gate(),s=STAT[DC.status(c,n)];
+ const from=Math.max(1,Math.min(todayNo()-10,DC.total(c)-27));let grid='';for(let i=from;i<from+28&&i<=DC.total(c);i++){const k=STAT[DC.status(c,i)];grid+=B('pick',i,i,'badge '+k[0],`title="${k[1]}" aria-label="Day ${i} ${k[1]}" ${i===n?'style="outline:3px solid #0F2942"':''}`)}
+ const b=S.baseline,fresh=!S.essays.length;
+ return card(`<h2>Day ${n} · ${DC.pretty(DC.dateOf(c,n))}</h2><span class="badge ${s[0]}">${s[1]}</span> <span class="badge">${ty==='review'?'Sunday Review':ty==='test'?'Weekly Test':'Daily Lesson'}</span>
+ <h3>${h(L.title)}</h3><p class="mut">${h(L.theme)} · ${st.min}–${st.max} words · typing warm-up ${st.warm} min</p>
+ <div class="row">${ty==='review'?B('sunday','Open Sunday Review','','pri'):ty==='test'?B('startExam','Start Timed Test (Exam Mode)',n,'pri'):B('warm','1. Typing Warm-Up')+B('essay','2. Write Essay','','pri')+B('quiz','3. GA Quiz (5 MCQs)',n)}${B('go','Read the lesson','learn')}</div>
+ <p class="mut">A day is completed when you ${ty==='review'?'submit your Sunday rewrite':'submit an essay with at least '+Math.ceil(st.min*.6)+' words'}. It can be done on its date or the next day.</p>`)
+ +(fresh?card(`<h2>Welcome!</h2><p>Nothing is recorded yet. Try the 3-Day Baseline Check (you may do all three today).</p>
+ <div class="row">${B('warm',(b.typing?'✓ ':'')+'Day A: Typing')}${B('essay',(b.writing?'✓ ':'')+'Day B: Writing')}${B('quiz',(b.ga?'✓ ':'')+'Day C: GA Quiz',n)}${B('sample','Load Sample Weak Draft')}</div>`):'')
+ +card(`<h2>Your Stage ${stageNo()} (Weeks ${st.weeks})</h2><p>${st.focus}.</p><p class="mut">Move up only when: typing accuracy ≥ ${st.acc}%${st.wpm?', net speed ≥ '+st.wpm+' WPM':''}, grammar errors ≤ ${st.gram} per 100 words. You need 3 essays and 3 warm-ups. Yours: accuracy ${g.dr?g.acc+'%':'–'}, errors ${g.es?g.g:'–'}.</p>${g.cal>S.level&&!g.ready?'<div class="banner">The calendar is ahead of your skill. Stay at this stage for 3–5 reinforcement days. That is fine.</div>':''}`)
+ +card(`<h2>Calendar</h2><p class="mut">${Object.values(c.done).filter(d=>d.onTime).length} days completed. Tap a day.</p><div class="days">${grid}</div>
+ <p><span class="badge upcoming">Upcoming</span> <span class="badge due">Due</span> <span class="badge completed">Completed</span> <span class="badge grace">Grace</span> <span class="badge expired">Expired</span></p>
+ <div class="row">${B('extend','Extend Programme (+30 Days)','','',DC.dayNo(c)>=DC.total(c)-10?'':'disabled')}<span class="mut">Opens near Day ${DC.total(c)-10}. ${Math.min(180,Object.keys(c.done).filter(k=>k<=180).length)}/180 Core + ${Object.keys(c.done).filter(k=>k>180).length} Extended days</span></div>`)};
+ACT.pick=v=>{U.day=+v;render()};
+ACT.rescue=v=>{U.day=+v;U.write='essay';go(DC.type(S.challenge,+v)==='review'?'mistakes':'write')};
+ACT.sunday=()=>go('mistakes');
+ACT.askRestart=()=>modal('Restart from Day 1?','<p>Day 1 becomes today. Your calendar is cleared. Essays, mistakes and vocabulary are kept.</p>',B('restart','Yes, restart','','danger')+B('close','Cancel'));
+ACT.restart=()=>{const c=S.challenge;c.attempts.push({start:c.start,done:c.done});c.start=DC.today()>DC.START?DC.today():DC.START;c.done={};c.free=false;c.ext=0;U.day=null;save();closeModal();go('today')};
+ACT.freeMode=()=>{S.challenge.free=true;save();render();toast('Free Practice Mode is on. Nothing was deleted.')};
+ACT.extend=()=>{S.challenge.ext++;save();render();toast('30 days added. All history is kept.')};
+ACT.essay=()=>{U.write='essay';go('write')};
+ACT.warm=()=>{U.write='warm';go('write')};
+
+/* ----- Write ----- */
+const dkey=()=>(U.parent?'v2:'+U.parent:'day:'+curDay());
+let track,cd;
+VIEW.write=()=>{const tabs=`<div class="row">${B('essay','Essay','',U.write==='essay'?'pri':'')}${B('warm','Warm-Up Typing','',U.write==='warm'?'pri':'')}</div>`;
+ if(U.write==='warm'){const i=U.wi??((curDay()+S.drills.length)%WARMUPS.length);U.wi=i;
+  return tabs+card(`<h2>Warm-Up Typing Drill</h2><p class="mut">Accuracy first. Retype exactly. Target ${stage().acc}%.</p><div class="type" id="target"></div><p></p><textarea id="warmbox" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Start typing here"></textarea>
+  <div class="stats">${stat('Accuracy','100%','w_acc')}${stat('Errors',0,'w_err')}${stat('Gross WPM',0,'w_g')}${stat('Net WPM',0,'w_n')}${stat('Active time','00:00','w_t')}</div><div class="row">${B('finishDrill','Save Result','','pri')}${B('nextDrill','New Sentence')}</div>`)}
+ const L=lessonFor(curDay()),st=stage(),d=S.drafts[dkey()]||'',strict=S.settings.strict;
+ return tabs+card(`<h2>${U.parent?'Version 2 Rewrite':'Day '+curDay()+' Essay'}</h2><p><b>${h(L.task)}</b></p><p class="mut">${st.min}–${st.max} words.${U.parent?' Write it again from memory. Version 1 is hidden.':''}</p>
+ <div class="row">${B('font','A−',-1)}${B('font','A+',1)}${B('strict','Strict Exam Mode: '+(strict?'ON':'OFF'),'',strict?'pri':'')}</div>
+ <textarea id="essay" ${strict?'spellcheck="false" autocomplete="off" autocorrect="off"':'spellcheck="true"'} autocapitalize="sentences" placeholder="Type your answer here">${h(d)}</textarea>
+ <div class="stats">${stat('Words',0,'e_w')}${stat('Target','–','e_r')}${stat('Characters',0,'e_c')}${stat('Gross WPM',0,'e_g')}${stat('Net WPM',0,'e_n')}${stat('Active time','00:00','e_t')}${stat('Edits',0,'e_e')}${stat('Time left','–','e_cd')}</div>
+ <div class="row">${B('tStart','Start Timer')}${B('tPause','Pause')}${B('tReset','Reset')}</div>
+ <div class="row">${B('saveDraft','Save Draft')}${B('sample','Load Sample Weak Draft')}${B('askClear','Clear Draft','','danger')}${B('checkGrammar','Check Grammar')}${B('submit','Submit for Evaluation','','pri')}</div>`)};
+AFTER.write=()=>{
+ if(U.write==='warm'){const target=WARMUPS[U.wi];track=typingTracker.create('');const box=$('#warmbox');
+  const paint=()=>{const v=box.value,r=typingTracker.compare(target,v);$('#target').innerHTML=[...target].map((c,i)=>`<span class="${i<v.length?(v[i]===c?'ok':'no'):i===v.length?'cur':''}">${h(c)}</span>`).join('');
+   $('#w_acc').textContent=r.acc+'%';$('#w_err').textContent=r.errors;$('#w_g').textContent=typingTracker.wpm(track.typed,track.activeMs);$('#w_n').textContent=typingTracker.wpm(r.ok,track.activeMs);$('#w_t').textContent=fmt(track.activeMs/1000)};
+  box.addEventListener('input',e=>{typingTracker.input(track,box.value,e.inputType,performance.now());paint()});
+  box.addEventListener('paste',e=>{e.preventDefault();toast('Pasting is off in the typing drill.')});paint();return}
+ const box=$('#essay');track=U.track&&U.track.key===dkey()?U.track:Object.assign(typingTracker.create(box.value),{key:dkey()});U.track=track;track.prev=box.value;
+ cd=U.cd&&U.cd.key===dkey()?U.cd:{key:dkey(),left:stage().time*60,on:false};U.cd=cd;
+ box.addEventListener('input',e=>{typingTracker.input(track,box.value,e.inputType,performance.now());S.drafts[dkey()]=box.value;save();liveStats();if(!cd.on&&cd.left===stage().time*60)ACT.tStart()});
+ box.addEventListener('paste',e=>{if(S.settings.strict){e.preventDefault();toast('Pasting is off in Strict Exam Mode.')}});
+ liveStats();if(cd.on)ACT.tStart()};
+function liveStats(){const box=$('#essay');if(!box)return;const n=wordsOf(box.value).length,st=stage(),g=typingTracker.wpm(track.typed,track.activeMs);
+ const spell=grammarEngine.check(box.value).filter(i=>i.cat==='Spelling').length,mins=track.activeMs/60000;
+ $('#e_w').textContent=n;$('#e_r').textContent=n<st.min?(st.min-n)+' more':n>st.max?(n-st.max)+' extra':'In range ✓';$('#e_c').textContent=box.value.length;
+ $('#e_g').textContent=g;$('#e_n').textContent=Math.max(0,Math.round(g-(g?spell/mins:0)));$('#e_t').textContent=fmt(track.activeMs/1000);$('#e_e').textContent=track.edits;$('#e_cd').textContent=fmt(cd.left)}
+ACT.tStart=()=>{clearInterval(timers.cd);cd.on=true;timers.cd=setInterval(()=>{cd.left=Math.max(0,cd.left-1);if($('#e_cd'))$('#e_cd').textContent=fmt(cd.left);if(!cd.left){clearInterval(timers.cd);cd.on=false;toast('Time is up. Submit your answer.')}},1000)};
+ACT.tPause=()=>{clearInterval(timers.cd);cd.on=false};
+ACT.tReset=()=>{clearInterval(timers.cd);cd.on=false;cd.left=stage().time*60;liveStats()};
+ACT.font=v=>{S.settings.font=Math.max(16,Math.min(26,(+S.settings.font||17)+ +v));save();document.documentElement.style.setProperty('--fs',S.settings.font+'px')};
+ACT.strict=()=>{S.settings.strict=!S.settings.strict;save();render()};
+ACT.saveDraft=()=>{S.drafts[dkey()]=$('#essay').value;save();toast('Draft saved on this device.')};
+ACT.sample=()=>{U.write='essay';U.parent=null;const k=dkey();
+ const load=()=>{S.drafts[k]=SAMPLE;save();U.track=null;closeModal();go('write')};
+ if(S.drafts[k]&&S.drafts[k]!==SAMPLE){U.pending=load;modal('Replace your draft?','<p>The sample will replace the text you typed for this day.</p>',B('confirm','Replace','','danger')+B('close','Cancel'))}else load()};
+ACT.confirm=()=>{const f=U.pending;U.pending=null;if(f)f()};
+ACT.askClear=()=>modal('Clear this draft?','<p>The text in the box will be removed.</p>',B('clearDraft','Clear','','danger')+B('close','Cancel'));
+ACT.clearDraft=()=>{delete S.drafts[dkey()];save();U.track=null;U.cd=null;closeModal();render()};
+ACT.nextDrill=()=>{U.wi=(U.wi+1)%WARMUPS.length;render()};
+ACT.finishDrill=()=>{const box=$('#warmbox'),target=WARMUPS[U.wi],r=typingTracker.compare(target,box.value);
+ if(box.value.length<target.length*.8||track.activeMs<3000)return toast('Type most of the sentence first.');
+ S.drills.push({date:DC.today(),acc:r.acc,gross:typingTracker.wpm(track.typed,track.activeMs),net:typingTracker.wpm(r.ok,track.activeMs),errors:r.errors,edits:track.edits});S.baseline.typing=true;tryAdvance();save();
+ toast(`Saved: ${r.acc}% accuracy, ${S.drills.at(-1).net} net WPM.`);ACT.nextDrill()};
+ACT.checkGrammar=()=>{const t=$('#essay').value;if(!t.trim())return toast('Write something first.');openReview(t,dkey())};
+
+/* ----- mistakes book ----- */
+function recordMistakes(issues,text,words){
+ const hit=new Set();
+ issues.filter(i=>i.label!=='Stylistic Preference').forEach(i=>{hit.add(i.id);
+  const a=Math.max(0,text.lastIndexOf(' ',Math.max(0,i.start-25))),b=text.indexOf(' ',i.end+20);
+  const before=text.slice(a,b<0?text.length:b).trim(),after=(text.slice(a,i.start)+i.fix+text.slice(i.end,b<0?text.length:b)).trim();
+  const k=i.id+'|'+i.orig.toLowerCase();const m=S.mistakes[k]||(S.mistakes[k]={rule:i.id,cat:i.cat,why:i.why,count:0});
+  Object.assign(m,{original:before,corrected:after,wrong:i.orig,right:i.fix,date:DC.today(),clean:0,status:'Active'});m.count++});
+ if(words>=30)Object.values(S.mistakes).forEach(m=>{if(!hit.has(m.rule)){m.clean=(m.clean||0)+1;m.status=m.clean>=3?'Mastered':'Improving'}})}
+ACT.submit=()=>{const text=$('#essay').value.trim(),n=wordsOf(text).length;if(n<10)return toast('Write at least 10 words before submitting.');
+ const dn=curDay(),L=lessonFor(dn),st=stage(),ev=evaluatorEngine.evaluate(text,L,st);
+ const e=saveEssay(text,L,ev,{day:dn,parent:U.parent,gross:typingTracker.wpm(track.typed,track.activeMs),edits:track.edits,secs:Math.round(track.activeMs/1000)});
+ if(n>=Math.ceil(st.min*.6)&&DC.type(S.challenge,dn)!=='review')markDay(dn);
+ delete S.drafts[dkey()];U.parent=null;U.track=null;U.cd=null;S.baseline.writing=true;tryAdvance();save();U.evalId=e.id;go('evaluation')};
+function saveEssay(text,L,ev,meta){recordMistakes(ev.issues,text,ev.words);const{issues,...slim}=ev;
+ const spell=issues.filter(i=>i.cat==='Spelling').length,mins=(meta.secs||0)/60;
+ const e={id:uid(),date:DC.today(),title:L.title,model:modelFor(L),text,ev:slim,rules:[...new Set(issues.filter(i=>i.label!=='Stylistic Preference').map(i=>i.id))],...meta,parent:meta.parent||null};
+ e.net=meta.gross&&mins?Math.max(0,Math.round(meta.gross-spell/mins)):0;S.essays.push(e);return e}
+
+/* ----- Grammar ----- */
+function openReview(text,key){U.rv={text,original:text,key,ignored:{},undo:[],redo:[],cat:'',sel:0};go('grammar')}
+const rvIssues=()=>grammarEngine.check(U.rv.text,U.rv.ignored).filter(i=>!U.rv.cat||i.cat===U.rv.cat);
+const defaultText=()=>S.drafts[dkey()]||(S.essays.at(-1)||{}).text||'';
+VIEW.grammar=()=>{if(!U.rv){const t=defaultText();return card(`<h2>Grammar Checker</h2><p>Type or paste text, then check it. Your original is kept.</p><textarea id="gin" placeholder="Paste or type here">${h(t)}</textarea><div class="row">${B('gCheck','Check Grammar','','pri')}${B('gSample','Try the Sample Weak Draft')}</div>`)}
+ const rv=U.rv,all=grammarEngine.check(rv.text,rv.ignored),is=rvIssues();rv.sel=Math.max(0,Math.min(rv.sel,is.length-1));
+ let out='',p=0;is.forEach((i,k)=>{out+=h(rv.text.slice(p,i.start))+`<span class="u ${i.color}${k===rv.sel?' sel':''}" data-a="gSel" data-v="${k}">${h(rv.text.slice(i.start,i.end))||'⌃'}</span>`;p=i.end});out+=h(rv.text.slice(p));
+ const i=is[rv.sel],cats=[...new Set(all.map(x=>x.cat))];
+ return card(`<h2>Review · <span>${all.length}</span> issue${all.length===1?'':'s'}</h2><p class="mut">Red: grammar · Amber: punctuation and capitals · Purple: style. ⌃ marks something missing. This offline checker uses fixed rules, so it can miss mistakes or be wrong.</p>
+ <select id="gcat" aria-label="Category filter"><option value="">All categories</option>${cats.map(c=>`<option ${c===rv.cat?'selected':''}>${h(c)}</option>`).join('')}</select><p></p><div class="review">${out}</div>
+ <div class="row">${B('gPrev','Prev','','',is.length?'':'disabled')}${B('gNext','Next','','',is.length?'':'disabled')}${B('gFixAll','Fix All','','pri',is.length?'':'disabled')}${B('gUndo','Undo','','',rv.undo.length?'':'disabled')}${B('gRedo','Redo','','',rv.redo.length?'':'disabled')}${B('gRecheck','Recheck')}</div>`)
+ +(i?card(`<span class="badge">${h(i.cat)}</span> <span class="badge ${i.label==='Grammar Error'?'expired':'grace'}">${i.label}</span><p><del>${h(i.orig||'(missing)')}</del> → <b>${h(i.fix===''?'(remove)':i.fix.trim()===''?'(one space)':i.fix)}</b></p><p>${h(i.why)}</p><p class="mut">Example: ${h(i.ex)}</p><div class="row">${B('gAccept','Accept Fix','','pri')}${B('gIgnore','Ignore')}</div>`):card('<p>No issues found by the rules in this view. Read once aloud before you submit.</p>'))
+ +card(`<div class="row">${B('gUse','Use this text in my essay','','pri')}${B('gCopy','Copy corrected text')}${B('gNew','Check other text')}</div>`)};
+AFTER.grammar=()=>{const s=$('#gcat');if(s)s.onchange=()=>{U.rv.cat=s.value;U.rv.sel=0;render()}};
+const change=t=>{U.rv.undo.push(U.rv.text);U.rv.redo=[];U.rv.text=t;render()};
+ACT.gCheck=()=>{const t=$('#gin').value;if(!t.trim())return toast('Type something first.');openReview(t,dkey())};
+ACT.gSample=()=>openReview(SAMPLE,dkey());
+ACT.gSel=v=>{U.rv.sel=+v;render()};
+ACT.gPrev=()=>{const n=rvIssues().length;U.rv.sel=(U.rv.sel-1+n)%n;render()};
+ACT.gNext=()=>{const n=rvIssues().length;U.rv.sel=(U.rv.sel+1)%n;render()};
+ACT.gAccept=()=>{const i=rvIssues()[U.rv.sel];if(i)change(grammarEngine.apply(U.rv.text,i))};
+ACT.gIgnore=()=>{const i=rvIssues()[U.rv.sel];if(i){U.rv.ignored[i.id+'|'+i.orig]=true;render()}};
+ACT.gFixAll=()=>change(grammarEngine.fixAll(U.rv.text,U.rv.ignored,U.rv.cat));
+ACT.gUndo=()=>{U.rv.redo.push(U.rv.text);U.rv.text=U.rv.undo.pop();render()};
+ACT.gRedo=()=>{U.rv.undo.push(U.rv.text);U.rv.text=U.rv.redo.pop();render()};
+ACT.gRecheck=()=>{U.rv.ignored={};U.rv.sel=0;render();toast('Checked again, including ignored items.')};
+ACT.gUse=()=>{S.drafts[U.rv.key]=U.rv.text;save();U.track=null;U.write='essay';go('write')};
+ACT.gCopy=()=>copy(U.rv.text);
+ACT.gNew=()=>{U.rv=null;render()};
+
+/* ----- Upgrade (paraphraser) ----- */
+VIEW.upgrade=()=>{const p=U.para;
+ const head=`<h2>Formal Paraphraser</h2><p class="mut">Free Local Engine — Works Offline. It swaps words and phrases. It does not add facts. Always read the result.</p><div class="row">${[['Light',1],['Standard Formal',2],['Executive / Exam-Ready',3]].map(l=>B('level',l[0],l[1],U.level===l[1]?'pri':'')).join('')}</div>`;
+ if(!p)return card(head+`<textarea id="pin" placeholder="Paste or type here">${h(defaultText())}</textarea><div class="row">${B('rewrite','Rewrite','','pri')}</div>`);
+ const rows=p.rows.map((r,ri)=>{const changed=r.parts.some(x=>x.alts);if(!changed)return'';
+  return card(`<div class="cols"><div><b>Original</b><p>${r.parts.map(x=>x.alts?`<del>${h(x.o)}</del>`:h(x.t)).join('')}</p></div><div><b>Formal Rewrite</b><p>${r.parts.map((x,pi)=>x.alts?`<ins data-a="syn" data-v="${ri},${pi}">${h(x.t||'(removed)')}</ins>`:h(x.t)).join('')}</p></div></div><div class="row">${B('acc','Accept sentence',ri,r.on?'pri':'')}${B('rej','Reject sentence',ri,r.on?'':'pri')}</div>`)}).join('');
+ return card(head+'<p class="mut">Tap a green word to see other choices.</p>')+(rows||card('<p>No changes suggested at this level.</p>'))
+ +card(`<h3>Result</h3><p class="review">${h(paraphraseEngine.out(p.rows))}</p><div class="row">${B('pCopy','Copy Formal Essay')}${B('pRestore','Restore Original')}${B('pApply','Apply Full Rewrite','','pri')}${B('pNew','New text')}</div>`)};
+ACT.level=v=>{U.level=+v;if(U.para)U.para.rows=paraphraseEngine.run(U.para.original,U.level);else if($('#pin'))S.drafts[dkey()]=$('#pin').value;render()};
+ACT.rewrite=()=>{const t=$('#pin').value;if(!t.trim())return toast('Type something first.');U.para={original:t,rows:paraphraseEngine.run(t,U.level),key:dkey()};render()};
+ACT.syn=v=>{const[r,p]=v.split(',').map(Number),x=U.para.rows[r].parts[p];modal('Choose a word',`<p>Original: <b>${h(x.o)}</b></p><p class="mut">${h(x.n)}</p>`,x.alts.map((a,i)=>B('pickSyn',h(a||'(remove)'),`${r},${p},${i}`)).join('')+B('close','Cancel'))};
+ACT.pickSyn=v=>{const[r,p,i]=v.split(',').map(Number),x=U.para.rows[r].parts[p];x.t=x.alts[i];closeModal();render()};
+ACT.acc=v=>{U.para.rows[+v].on=true;render()};ACT.rej=v=>{U.para.rows[+v].on=false;render()};
+ACT.pCopy=()=>copy(paraphraseEngine.out(U.para.rows),'Formal essay copied.');
+ACT.pRestore=()=>{U.para.rows.forEach(r=>r.on=false);S.drafts[U.para.key]=U.para.original;save();U.track=null;render();toast('Original restored.')};
+ACT.pApply=()=>{S.drafts[U.para.key]=paraphraseEngine.out(U.para.rows);save();U.track=null;U.para=null;U.write='essay';go('write')};
+ACT.pNew=()=>{U.para=null;render()};
+
+/* ----- Evaluation & Model ----- */
+function wordDiff(a,b){const x=a.split(/\s+/).slice(0,700),y=b.split(/\s+/).slice(0,700),t=Array.from({length:x.length+1},()=>new Array(y.length+1).fill(0));
+ for(let i=x.length-1;i>=0;i--)for(let j=y.length-1;j>=0;j--)t[i][j]=x[i]===y[j]?t[i+1][j+1]+1:Math.max(t[i+1][j],t[i][j+1]);
+ let i=0,j=0,o=[];while(i<x.length||j<y.length){if(i<x.length&&x[i]===y[j]){o.push(h(x[i]));i++;j++}else if(j<y.length&&(i>=x.length||t[i][j+1]>=t[i+1][j]))o.push('<ins>'+h(y[j++])+'</ins>');else o.push('<del>'+h(x[i++])+'</del>')}return o.join(' ')}
+const curEssay=()=>S.essays.find(e=>e.id===U.evalId)||S.essays.at(-1);
+const NONE=()=>card(`<h2>Nothing submitted yet</h2><p>Submit an essay first. Then your score and the model essay appear here.</p><div class="row">${B('essay','Write an essay','','pri')}</div>`);
+const MAX={content:['Content & Concept',25],organisation:['Organisation & Coherence',20],grammar:['Grammar & Sentences',20],vocabulary:['Vocabulary & Formality',15],accuracy:['Accuracy of Information',10],presentation:['Punctuation, Spelling, Presentation',10]};
+VIEW.evaluation=()=>{const e=curEssay();if(!e)return NONE();const v=e.ev,p=e.parent&&S.essays.find(x=>x.id===e.parent);
+ let cmp='';if(p){const fixed=p.rules.filter(r=>!e.rules.includes(r)),rep=p.rules.filter(r=>e.rules.includes(r));
+  cmp=card(`<h2>Version 1 vs Version 2</h2><div class="stats">${stat('V1 score',p.ev.total)}${stat('V2 score',v.total)}${stat('Mistake types fixed',fixed.length)}${stat('Repeated',rep.length)}</div><p><b>Fixed:</b> ${h(fixed.join(', ')||'none')}</p><p><b>Repeated:</b> ${h(rep.join(', ')||'none')}</p><h3>Word changes</h3><p>${wordDiff(p.text,e.text)}</p>`)}
+ return card(`<select id="esel" aria-label="Choose essay">${S.essays.slice().reverse().map(x=>`<option value="${h(x.id)}" ${x.id===e.id?'selected':''}>${h(x.date+' · '+x.title+(x.parent?' (V2)':''))}</option>`).join('')}</select>
+ <h2>Strict Examiner Score: ${v.total}/100</h2><p>Simulated CEFR: <b>${h(v.cefr)}</b></p><p class="mut">A practice estimate by fixed rules. NOT official SBI/IBPS marking. It cannot truly judge ideas or facts.</p>
+ <table>${Object.entries(MAX).map(([k,m])=>`<tr><td>${m[0]}</td><td>${v.parts[k]}/${m[1]}</td></tr>`).join('')}</table>${v.notes.map(x=>`<div class="banner">${h(x)}</div>`).join('')}
+ <p class="mut">${v.words} words · ${v.inRange?'within':'outside'} the limit · ${e.gross||0} gross / ${e.net||0} net WPM</p>`)
+ +card(`<h2>Language Accuracy Diagnosis</h2><table><tr><td>Grammar gaps (of which articles: ${v.diag.articles})</td><td>${v.diag.gaps}</td></tr><tr><td>Hindi-to-English or Indian English habits</td><td>${v.diag.habits}</td></tr><tr><td>Over-long sentences (check word order)</td><td>${v.diag.order}</td></tr><tr><td>Punctuation and spelling</td><td>${v.diag.punct}</td></tr><tr><td>Informal style</td><td>${v.diag.style}</td></tr></table><h3>Developmental Next Step</h3><p>${h(v.next)}</p>
+ <div class="row">${B('evGrammar','See mistakes in my text','','pri')}${B('go','Model Essay & Comparison','model')}${B('v2','Rewrite (Version 2)',e.parent||e.id)}</div>`)+cmp+card(`<h3>Your text</h3><p class="review">${h(e.text)}</p>`)};
+AFTER.evaluation=()=>{const s=$('#esel');if(s)s.onchange=()=>{U.evalId=s.value;render()}};
+ACT.evGrammar=()=>{const e=curEssay();openReview(e.text,'day:'+e.day)};
+ACT.v2=id=>{const e=S.essays.find(x=>x.id===id);if(!e)return;U.parent=id;U.day=Math.min(e.day,DC.total(S.challenge));U.write='essay';U.track=null;go('write')};
+VIEW.model=()=>{const e=curEssay();if(!e)return NONE();const c=e.ev.compare;
+ return card(`<h2>Independent Model Essay</h2><p class="mut">${h(e.title)} · General Analysis. Learn the structure; do not memorise it. At higher stages the built-in model may be shorter than your target.</p><p class="review">${h(e.model||'This imported lesson has no model essay.')}</p>`)
+ +card(`<h2>Essay Comparison</h2><p><b>Key ideas you did not mention:</b> ${h(c.missed.join(', ')||'none')}</p><p><b>Development:</b> ${h(c.under)}</p><p><b>Introduction:</b> ${h(c.intro)}</p><p><b>Conclusion:</b> ${h(c.concl)}</p><p><b>Repetition:</b> ${h(c.repeats.join(', ')||'no heavy repetition')}</p>
+ <h3>3 sentence patterns to learn</h3><ol><li>X has changed the way people …</li><li>However, … also brings challenges.</li><li>In conclusion, … will depend on …</li></ol>`)};
+
+/* ----- Learn ----- */
+VIEW.learn=()=>{const n=curDay(),L=lessonFor(n);syncVocab(L);
+ const body=L.raw?`<h3>Your notes</h3><p class="review">${h(L.raw)}</p>`:L.builtIn?`<h3>Three points to use</h3><ul>${[1,2,3].map(i=>`<li>${h(sentencesOf(L.paras[i])[0])}</li>`).join('')}</ul><p class="badge">General Analysis</p>`:`<h3>GA Digest</h3><p>${h(L.summary)}</p>${(L.facts||[]).map(f=>`<p><span class="badge">${h(f.type)}</span> ${h(f.text)} <span class="mut">${h(f.source)}</span></p>`).join('')}<p class="mut">Imported text. Check "Verified Fact" items at the source yourself.</p>`;
+ return card(`<h2>Day ${n}: ${h(L.title)}</h2><p class="mut">${h(L.theme)}</p><p><b>Task:</b> ${h(L.task)}</p><p><b>Letter/Email task:</b> ${h(L.letter)}</p>${body}<h3>Words for today</h3><table>${(L.vocab||[]).map(v=>`<tr><td><b>${h(v.word)}</b></td><td>${h(v.meaning)}<br><span class="mut">${h(v.example)}</span></td></tr>`).join('')}</table>
+ <div class="row">${B('essay','Write this essay','','pri')}${B('quiz','GA Quiz (5 MCQs)',n)}</div>`)};
+
+/* ----- Exam mode ----- */
+const mkq=(m)=>({type:'mcq',...m,choice:null,marked:false,visited:false});
+function newExam(n,full){const L=lessonFor(n),st=stage();
+ let qs=L.mcqs.slice(0,5).map((m,i)=>{const order=m.options.map((_,k)=>k).sort((a,b)=>((a*7+n+i)%5)-((b*7+n+i)%5)||a-b);return mkq({q:m.q,options:order.map(k=>m.options[k]),answer:order.indexOf(m.answer),explain:m.explain})});
+ if(full)qs=[{type:'text',kind:'essay',q:L.task+' ('+st.min+'–'+st.max+' words)',text:'',marked:false,visited:false},{type:'text',kind:'letter',q:L.letter+' (80–150 words)',text:'',marked:false,visited:false},...qs];
+ S.exam={day:n,full,qs,cur:0,left:full?(st.time+5)*60:300,paused:false,result:null};qs[0].visited=true;save();go('exam')}
+ACT.startExam=v=>newExam(+v||curDay(),true);
+ACT.quiz=v=>{const go_=()=>{closeModal();newExam(+v||curDay(),false)};if(S.exam&&!S.exam.result){U.pending=go_;modal('Replace unfinished exam?','<p>Your unfinished exam will be discarded.</p>',B('confirm','Discard and start','','danger')+B('resume','Resume old exam'))}else go_()};
+ACT.resume=()=>{closeModal();go('exam')};
+VIEW.exam=()=>{const x=S.exam;
+ if(!x)return card(`<h2>Exam Mode</h2><p>Essay + letter + 5 GA questions, with timer and flagging. Exam patterns change, so check the official notification too.</p><div class="row">${B('startExam','Start Full Test',curDay(),'pri')}${B('quiz','GA Quiz only',curDay())}</div>`);
+ if(x.result)return examResult(x);
+ const q=x.qs[x.cur],E=examPaletteEngine,c=E.counts(x.qs),sec=t=>x.qs.findIndex(y=>y.type===t);
+ const top=card(`<b>${x.full?'SBI/IBPS PO Mains Practice':'GA Objective Quiz'}</b> · Candidate: You<br><b>Time Left: <span id="xt">${fmt(x.left)}</span></b><div class="row">${x.full?B('section','Descriptive Writing','text',q.type==='text'?'pri':''):''}${B('section','GA Objective Quiz','mcq',q.type==='mcq'?'pri':'')}${B('pause',x.paused?'Resume':'Pause')}${B('askSubmit','Submit Exam','','danger')}${B('askQuit','Quit')}<span class="palbtn">${B('pal','Question Palette')}</span></div>`);
+ if(x.paused)return top+card('<h2>Paused</h2><p>Questions are hidden. Tap Resume.</p>');
+ const body=q.type==='mcq'?q.options.map((o,i)=>`<label class="opt"><input type="radio" name="o" value="${i}" ${q.choice===i?'checked':''}> ${h(o)}</label>`).join(''):`<textarea id="xa" ${S.settings.strict?'spellcheck="false" autocomplete="off" autocorrect="off"':''} autocapitalize="sentences">${h(q.text)}</textarea><p class="mut">Words: <span id="xw">${wordsOf(q.text).length}</span></p><div class="row">${B('strict','Strict Exam Typing Mode: '+(S.settings.strict?'ON':'OFF'))}</div>`;
+ return top+`<div class="examgrid"><div>${card(`<h3>Question ${x.cur+1} of ${x.qs.length}</h3><p>${h(q.q)}</p>${body}<div class="row">${B('mark','Mark for Review & Next')}${B('clearResp','Clear Response')}${B('saveNext','Save & Next','','pri')}${B('prevQ','Previous','','',x.cur?'':'disabled')}</div>`)}</div>
+ <aside class="palette ${U.palOpen?'open':''}">${card(`<h3>Question Palette</h3>${Object.keys(c).map(k=>`<p class="mut"><span class="dot s-${k}"></span> ${E.NAMES[k]}: <b id="c_${k}">${c[k]}</b></p>`).join('')}<div class="row">${x.qs.map((y,i)=>B('jump',i+1,i,'q s-'+E.state(y)+(i===x.cur?' cur':''),`aria-label="Question ${i+1}: ${E.NAMES[E.state(y)]}"`)).join('')}</div>`)}</aside></div>`};
+AFTER.exam=()=>{const x=S.exam;if(!x||x.result)return;const q=x.qs[x.cur];
+ const a=$('#xa');if(a){a.oninput=()=>{q.text=a.value;$('#xw').textContent=wordsOf(a.value).length;save()};a.onpaste=e=>{e.preventDefault();toast('Pasting is off in Exam Mode.')}}
+ document.querySelectorAll('input[name=o]').forEach(r=>r.onchange=()=>{q.choice=+r.value;save()});
+ if(!x.paused)timers.exam=setInterval(()=>{x.left=Math.max(0,x.left-1);const t=$('#xt');if(t)t.textContent=fmt(x.left);if(x.left%5===0)save();if(!x.left){closeModal();submitExam()}},1000)};
+function jumpTo(i){const x=S.exam;x.cur=Math.max(0,Math.min(x.qs.length-1,i));x.qs[x.cur].visited=true;x.paused=false;U.palOpen=false;save();render()}
+ACT.jump=v=>jumpTo(+v);ACT.section=v=>{const i=S.exam.qs.findIndex(q=>q.type===v);if(i>=0)jumpTo(i)};
+ACT.mark=()=>{const x=S.exam;x.qs[x.cur].marked=true;jumpTo((x.cur+1)%x.qs.length)};
+ACT.saveNext=()=>{const x=S.exam;x.qs[x.cur].marked=false;jumpTo((x.cur+1)%x.qs.length)};
+ACT.prevQ=()=>jumpTo(S.exam.cur-1);
+ACT.clearResp=()=>{const q=S.exam.qs[S.exam.cur];if(q.type==='mcq')q.choice=null;else q.text='';q.marked=false;save();render()};
+ACT.pause=()=>{S.exam.paused=!S.exam.paused;save();render()};
+ACT.pal=()=>{U.palOpen=!U.palOpen;render()};
+ACT.askQuit=()=>modal('Quit this exam?','<p>Answers in this attempt will be discarded.</p>',B('quit','Quit','','danger')+B('close','Stay'));
+ACT.quit=()=>{S.exam=null;save();closeModal();render()};
+ACT.askSubmit=()=>{const c=examPaletteEngine.counts(S.exam.qs);modal('Exam Summary Before Submit',`<table><tr><td>Total questions</td><td>${S.exam.qs.length}</td></tr>${Object.keys(c).map(k=>`<tr><td>${examPaletteEngine.NAMES[k]}</td><td>${c[k]}</td></tr>`).join('')}</table>`,B('doSubmit','Confirm Submit','','pri')+B('close','Go Back'))};
+ACT.doSubmit=()=>{closeModal();submitExam()};
+function submitExam(){const x=S.exam;if(!x||x.result)return;clearInterval(timers.exam);const L=lessonFor(x.day),st=stage();
+ const mc=x.qs.filter(q=>q.type==='mcq'),right=mc.filter(q=>q.choice===q.answer).length;
+ const res={right,total:mc.length,essays:[]};
+ x.qs.filter(q=>q.type==='text'&&wordsOf(q.text).length>=10).forEach(q=>{const isE=q.kind==='essay';
+  const ev=evaluatorEngine.evaluate(q.text,isE?L:{keys:[]},isE?st:{min:80,max:150});
+  const lesson=isE?L:{...L,title:'Letter: '+q.q,model:''};
+  const e=saveEssay(q.text,lesson,ev,{day:x.day,gross:0,exam:true});res.essays.push({id:e.id,kind:q.kind,score:ev.total,words:ev.words});
+  if(isE&&ev.words>=Math.ceil(st.min*.6)&&DC.type(S.challenge,x.day)!=='review')markDay(x.day)});
+ S.quizzes.push({date:DC.today(),right,total:mc.length});S.baseline.ga=true;x.result=res;tryAdvance();save();U.tab='exam';render();window.scrollTo(0,0)}
+function examResult(x){const r=x.result;return card(`<h2>Result</h2><p>GA: <b>${r.right}/${r.total}</b> correct.</p>${r.essays.map(e=>`<div class="row"><span>${e.kind==='essay'?'Essay':'Letter'}: <b>${e.score}/100</b> (${e.words} words)</span>${B('openEval','View report',e.id)}</div>`).join('')}${x.full&&!r.essays.length?'<p>No descriptive answer had 10 words, so none was scored.</p>':''}<p class="mut">Letter scores check language and length only roughly; letter format is not marked.</p><div class="row">${B('quit','Close result','','pri')}</div>`)
+ +card('<h3>Answer Key</h3>'+x.qs.filter(q=>q.type==='mcq').map((q,i)=>`<p><b>${i+1}. ${h(q.q)}</b><br>Your answer: ${q.choice===null?'not answered':h(q.options[q.choice])} ${q.choice===q.answer?'✓':'✗'}<br>Correct: ${h(q.options[q.answer])}<br><span class="mut">${h(q.explain)}</span></p>`).join(''))}
+ACT.openEval=id=>{U.evalId=id;go('evaluation')};
+
+/* ----- Mistakes, Sunday review ----- */
+VIEW.mistakes=()=>{const list=Object.entries(S.mistakes).sort((a,b)=>b[1].count-a[1].count),n=curDay();
+ const sunday=started()&&DC.type(S.challenge,n)==='review';
+ const last=S.essays.at(-1);
+ return (sunday?card(`<h2>Sunday Review · Day ${n}</h2><p>1) See the report in Progress. 2) Do the Mistake Drill. 3) Rewrite your weakest paragraph below. 4) Flip your Vocab cards.</p>${last?`<p class="mut">Last essay: ${h(last.text.slice(0,300))}${last.text.length>300?'…':''}</p>`:''}<textarea id="sun" placeholder="Rewrite one paragraph (at least 25 words)"></textarea><div class="row">${B('sunDone','Submit Sunday Rewrite','','pri')}${B('go','Weekly Report','progress')}${B('go','Vocab Review','vocab')}</div>`):'')
+ +card(`<h2>Personal Mistake Notebook</h2><p class="mut">Active → Improving → Mastered (only after 3 clean essays in a row).</p><div class="row">${B('drill','Revision Drill','','pri',list.length?'':'disabled')}</div>${list.length?'':'<p>No mistakes recorded yet. They appear after you submit an essay.</p>'}`)
+ +list.slice(0,60).map(([k,m])=>card(`<span class="badge">${h(m.cat)}</span> <span class="badge ${m.status==='Mastered'?'completed':m.status==='Improving'?'grace':'expired'}">${h(m.status)}</span> <span class="mut">×${m.count} · ${h(m.date)}</span><p><del>${h(m.original)}</del></p><p>✔ ${h(m.corrected)}</p><p class="mut">${h(m.why)}</p>`)).join('')};
+ACT.sunDone=()=>{const t=$('#sun').value;if(wordsOf(t).length<25)return toast('Write at least 25 words.');markDay(curDay());openReview(t,dkey());toast('Sunday review saved. Check your paragraph.')};
+ACT.drill=()=>{const list=Object.values(S.mistakes).filter(m=>m.status!=='Mastered');U.drill={list:(list.length?list:Object.values(S.mistakes)).slice(0,8),i:0,ok:0};drillStep()};
+function drillStep(msg=''){const d=U.drill,m=d.list[d.i];
+ if(!m)return modal('Drill finished',`<p>You got ${d.ok} of ${d.list.length} right.</p>`);
+ modal(`Revision Drill ${d.i+1}/${d.list.length}`,`<p>Rewrite this correctly:</p><p><b>${h(m.original)}</b></p><p class="mut">Hint: ${h(m.why)}</p><textarea id="dans" style="min-height:90px">${h(m.original)}</textarea><p>${msg}</p>`,B('dCheck','Check','','pri')+B('dShow','Show answer')+B('dNext','Next')+B('close','Close'))}
+const norm=s=>s.trim().replace(/\s+/g,' ').replace(/[.]$/,'');
+ACT.dCheck=()=>{const m=U.drill.list[U.drill.i],v=$('#dans').value,ok=norm(v)===norm(m.corrected);if(ok&&!m.counted){U.drill.ok++;m.counted=1}const msg=ok?'✔ Correct.':'Not yet. Look at the hint and try again.';$('#modal p:last-of-type').textContent=msg};
+ACT.dShow=()=>{$('#modal p:last-of-type').textContent='Answer: '+U.drill.list[U.drill.i].corrected};
+ACT.dNext=()=>{delete U.drill.list[U.drill.i].counted;U.drill.i++;drillStep()};
+
+/* ----- Vocab ----- */
+VIEW.vocab=()=>{syncVocab(lessonFor(curDay()));const v=S.vocab;U.card=v.length?(U.card+v.length)%v.length:0;const c=v[U.card];
+ return card(`<h2>Vocabulary Flip-Cards (${v.length})</h2>${c?`<button class="flip" data-a="flip">${U.flip?h(c.meaning)+'<br><small>'+h(c.example)+'</small>':'<b>'+h(c.word)+'</b><br><small>Tap to see meaning</small>'}</button><div class="row">${B('card','Previous',-1)}<span>${U.card+1}/${v.length}</span>${B('card','Next',1)}${B('delWord','Remove this word',c.id,'danger')}</div>`:'<p>No words yet. Add one below.</p>'}`)
+ +card(`<h3>Add your own word</h3><input type="text" id="vw" placeholder="Word"><p></p><input type="text" id="vm" placeholder="Simple meaning"><p></p><input type="text" id="ve" placeholder="Example sentence (optional)"><div class="row">${B('addWord','Add Word','','pri')}</div>`)};
+ACT.flip=()=>{U.flip=!U.flip;render()};ACT.card=v=>{U.card+=+v;U.flip=false;render()};
+ACT.addWord=()=>{const w=$('#vw').value.trim(),m=$('#vm').value.trim();if(!w||!m)return toast('Enter a word and its meaning.');S.vocab.push({id:uid(),word:w,meaning:m,example:$('#ve').value.trim()});U.card=S.vocab.length-1;save();render()};
+ACT.delWord=id=>{S.vocab=S.vocab.filter(x=>x.id!==id);U.flip=false;save();render()};
+
+/* ----- Daily sync ----- */
+VIEW.sync=()=>card(`<h2>Daily Editorial Sync</h2><p>1) Copy the prompt. 2) Paste it into a free Claude or Gemini chat with web search. 3) Copy the reply and paste it below.</p><div class="row">${B('copyPrompt','Copy Daily Prompt','','pri')}</div>
+ <h3>Import Today's Lesson</h3><textarea id="json" placeholder="Paste the JSON block here"></textarea><div class="row">${B('loadLesson','Load Lesson','','pri')}</div><p id="jerr" style="color:var(--red)"></p>`)
+ +card(`<h2>Paste Raw Notes</h2><p>Paste notes, or open a .txt or .md file, for timed summary practice.</p><input type="file" id="nf" accept=".txt,.md,text/plain"><p></p><input type="text" id="nt" placeholder="Title"><p></p><textarea id="notes" placeholder="Paste notes here"></textarea><div class="row">${B('saveNotes','Use these notes today','','pri')}${S.lessons[DC.dateOf(S.challenge,curDay())]?B('removeLesson','Go back to built-in lesson'):''}</div><p class="mut">A lesson is saved for Day ${curDay()} (${DC.pretty(DC.dateOf(S.challenge,curDay()))}).</p>`);
+AFTER.sync=()=>{$('#nf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#notes').value=String(r.result).slice(0,20000);$('#nt').value=f.name.replace(/\.\w+$/,'')};r.onerror=()=>toast('Could not read that file.');r.readAsText(f)}};
+ACT.copyPrompt=()=>copy(dailySyncService.prompt(DC.today()),'Prompt copied. Paste it into your chat app.');
+function setLesson(l){S.lessons[DC.dateOf(S.challenge,curDay())]=l;syncVocab(l);save();go('learn')}
+ACT.loadLesson=()=>{const r=dailySyncService.parse($('#json').value);if(r.error){$('#jerr').textContent=r.error;return}setLesson(r.lesson);toast('Lesson loaded and saved offline.')};
+ACT.saveNotes=()=>{const raw=$('#notes').value.trim();if(wordsOf(raw).length<20)return toast('Paste at least 20 words.');
+ const freq={};wordsOf(raw.toLowerCase()).filter(w=>w.length>5).forEach(w=>freq[w]=(freq[w]||0)+1);
+ setLesson({title:$('#nt').value.trim()||'My notes',theme:'Raw notes',raw:raw.slice(0,20000),keys:Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,8),vocab:[],mcqs:[],model:''})};
+ACT.removeLesson=()=>{delete S.lessons[DC.dateOf(S.challenge,curDay())];save();render()};
+
+/* ----- Progress ----- */
+function line(series,max,label){const W=320,H=130,n=series[0].v.length;if(!n)return`<p class="mut">${label}: no data yet.</p>`;
+ max=max||Math.max(10,...series.flatMap(s=>s.v));const x=i=>n===1?W/2:30+i*(W-40)/(n-1),y=v=>H-18-v/max*(H-30);
+ return`<h3>${label}</h3><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><path d="M28 8V${H-18}H${W-6}" stroke="#B9C0CB" fill="none"/><text x="2" y="14" font-size="10">${max}</text><text x="12" y="${H-16}" font-size="10">0</text>
+ ${series.map(s=>`<polyline fill="none" stroke="${s.c}" stroke-width="2.5" points="${s.v.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>${s.v.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${s.c}"><title>${v}</title></circle>`).join('')}`).join('')}</svg><p class="mut">${series.map(s=>`<span style="color:${s.c}">●</span> ${s.n} (latest ${s.v.at(-1)})`).join(' &nbsp; ')}</p>`}
+VIEW.progress=()=>{const c=S.challenge,from=U.report?DC.add(DC.today(),1-U.report):'0000';
+ const es=S.essays.filter(e=>e.date>=from),dr=S.drills.filter(d=>d.date>=from),qz=S.quizzes.filter(q=>q.date>=from),done=Object.keys(c.done).map(Number).filter(k=>c.done[k].onTime);
+ let streak=0;for(let n=todayNo();n>=1;n--){if(c.done[n]&&c.done[n].onTime)streak++;else if(n<DC.dayNo(c)-0&&DC.status(c,n)!=='grace')break}
+ const tot=es.length,score=tot?Math.round(avg(es.map(e=>e.ev.total))):'–',limit=tot?Math.round(es.filter(e=>e.ev.inRange).length*100/tot)+'%':'–';
+ const last=es.slice(-20),top=Object.values(S.mistakes).sort((a,b)=>b.count-a.count).slice(0,5),g=gate();
+ const verdict=g.es<3||g.dr<3?`Not enough data. Do ${Math.max(0,3-g.es)} more essay(s) and ${Math.max(0,3-g.dr)} more warm-up(s).`:g.ready?'Ready for the next stage when the calendar reaches it.':'Reinforce this stage for 3–5 days: improve accuracy, speed or grammar.';
+ return card(`<h2>Dashboard</h2><div class="row">${B('report','Weekly',7,U.report===7?'pri':'')}${B('report','Monthly',30,U.report===30?'pri':'')}${B('report','All time',0,U.report===0?'pri':'')}</div>
+ <div class="stats">${stat('Essays',tot)}${stat('Core days',done.filter(k=>k<=180).length+'/180')}${stat('Extended days',done.filter(k=>k>180).length)}${stat('Streak',streak)}${stat('Challenge',c.free?'Free Practice':started()?DC.challenge(c):'Not started')}${stat('Average score',score)}${stat('Within word limit',limit)}${stat('GA correct',qz.length?qz.reduce((a,q)=>a+q.right,0)+'/'+qz.reduce((a,q)=>a+q.total,0):'–')}</div>
+ <h3>Stage Readiness Verdict</h3><p>${verdict}</p>`)
+ +card(line([{n:'Score /100',c:'#2563EB',v:last.map(e=>e.ev.total)}],100,'Essay scores')+line([{n:'Errors per 100 words (lower is better)',c:'#DC2626',v:last.map(e=>e.ev.per100)}],0,'Grammar trend')+line([{n:'Gross WPM',c:'#7C3AED',v:dr.slice(-20).map(d=>d.gross)},{n:'Net WPM',c:'#16A34A',v:dr.slice(-20).map(d=>d.net)}],0,'Typing speed (warm-ups)'))
+ +card(`<h3>Top mistakes (all time)</h3>${top.length?`<table>${top.map(m=>`<tr><td>${h(m.wrong||'(missing)')} → ${h(m.right)}</td><td>${h(m.cat)}</td><td>×${m.count}</td></tr>`).join('')}</table>`:'<p>None yet.</p>'}`)};
+ACT.report=v=>{U.report=+v;render()};
+
+/* ----- Backup ----- */
+const backupText=()=>JSON.stringify(S);
+const essaysMd=()=>'# My essays\n\n'+(S.essays.map(e=>`## ${e.date} — ${e.title}${e.parent?' (Version 2)':''}\nScore (practice estimate): ${e.ev.total}/100 · ${e.ev.words} words\n\n${e.text}\n`).join('\n')||'No essays yet.\n');
+VIEW.backup=()=>card(`<h2>Backup and Restore</h2><p class="mut">Your work stays only in this browser on this device. Export a backup every week. Laptop and phone do not sync by themselves: move your work with Export and Import.</p>
+ <div class="row">${B('expJson','Export Backup (file)','','pri')}${B('copyJson','Copy Backup')}${B('expMd','Export Essays (.md)')}${B('copyMd','Copy Essays')}</div>
+ <h3>Import Backup</h3><input type="file" id="bf" accept=".json,application/json"><p></p><textarea id="bt" placeholder="Or paste backup text here"></textarea><div class="row">${B('impAsk','Import Backup')}</div><p id="berr" style="color:var(--red)"></p>
+ <h3>Reset</h3>${B('resetAsk','Reset Data','','danger')}`);
+AFTER.backup=()=>{$('#bf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#bt').value=r.result};r.onerror=()=>toast('Could not read that file.');r.readAsText(f)}};
+ACT.expJson=()=>download('academy-backup-'+DC.today()+'.json',backupText(),'application/json');
+ACT.copyJson=()=>copy(backupText(),'Backup copied. Paste it into a note or email to yourself.');
+ACT.expMd=()=>download('my-essays-'+DC.today()+'.md',essaysMd(),'text/markdown');
+ACT.copyMd=()=>copy(essaysMd());
+function validBackup(o){return o&&o.v===1&&o.challenge&&typeof o.challenge==='object'&&Array.isArray(o.essays)&&o.essays.every(e=>e&&typeof e.text==='string'&&e.ev&&e.ev.parts&&e.ev.compare&&e.ev.diag&&Array.isArray(e.rules))}
+ACT.impAsk=()=>{let o;try{o=JSON.parse($('#bt').value)}catch(e){o=null}if(!validBackup(o)){$('#berr').textContent='This is not a complete backup from this app. Nothing was changed.';return}U.imp=o;modal('Replace current data?',`<p>The backup has ${o.essays.length} essay(s). It will replace what is on this device.</p>`,B('impDo','Import','','pri')+B('close','Cancel'))};
+function fresh(o){clearTimers();S=storageService.merge(o);S.settings.font=+S.settings.font||17;U={tab:'today',day:null,write:'essay',rv:null,para:null,level:2,evalId:null,palOpen:false,card:0,flip:false,report:7,date:DC.today()};save();closeModal();render()}
+ACT.impDo=()=>{fresh(U.imp);toast('Backup imported.')};
+ACT.resetAsk=()=>modal('Delete everything?','<p>All essays, mistakes, words and progress on this device will be removed. Export a backup first.</p>',B('resetDo','Delete all','','danger')+B('close','Cancel'));
+ACT.resetDo=()=>{fresh(null);toast('All data was reset.')};
+
+/* ----- start ----- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=ACT[b.dataset.a];if(f){try{f(b.dataset.v)}catch(err){console.error(err);toast('Something went wrong. Please try again. Your saved work is safe.')}}});
+window.addEventListener('pagehide',()=>storageService.save(S));
+U.date=DC.today();
+if(S.exam&&!S.exam.result){S.exam.paused=true}
+render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
